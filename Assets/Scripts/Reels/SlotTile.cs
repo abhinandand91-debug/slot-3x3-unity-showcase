@@ -28,10 +28,17 @@ namespace Slot3x3
         public Sprite CurrentSprite { get { return symbol != null ? symbol.sprite : null; } }
         public int SortingOrder { get { return spriteRenderer.sortingOrder; } }
 
+        //--------- Unity Methods ------
         private void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
+
+        private void OnDisable()
+        {
+            StopWin();
+        }
+        //--------- Unity Methods ------
 
         public void SetSymbol(int id, SymbolDef def)
         {
@@ -42,14 +49,22 @@ namespace Slot3x3
 
         public void SetBlur(bool value)
         {
-            if (blurred == value) return;
+            if (blurred == value)
+            {
+                return;
+            }
+
             blurred = value;
             Refresh();
         }
 
         private void Refresh()
         {
-            if (symbol == null) return;
+            if (symbol == null)
+            {
+                return;
+            }
+
             spriteRenderer.sprite = blurred && symbol.blur != null ? symbol.blur : symbol.sprite;
         }
 
@@ -58,7 +73,11 @@ namespace Slot3x3
         {
             if (show)
             {
-                if (particles != null || particlesPrefab == null) return;
+                if (particles != null || particlesPrefab == null)
+                {
+                    return;
+                }
+
                 particles = Instantiate(particlesPrefab, transform.position, transform.rotation, transform.parent);
                 particles.transform.localScale = transform.localScale;
             }
@@ -78,14 +97,18 @@ namespace Slot3x3
 
         public void StopWin()
         {
-            if (pulse != null) StopCoroutine(pulse);
+            if (pulse != null)
+            {
+                StopCoroutine(pulse);
+            }
+
             pulse = null;
             transform.localScale = Vector3.one;
         }
 
         private IEnumerator PulseRoutine(int pulses)
         {
-            for (int i = 0; i < pulses; i++)
+            for (int pulseIndex = 0; pulseIndex < pulses; pulseIndex++)
             {
                 yield return Tween.Value(1f, PulseScale, PulseHalfTime, SetUniformScale, Ease.InSine);
                 yield return Tween.Value(PulseScale, 1f, PulseHalfTime, SetUniformScale, Ease.InSine);
@@ -94,15 +117,10 @@ namespace Slot3x3
             pulse = null;
         }
 
-        private void SetUniformScale(float s)
+        private void SetUniformScale(float scale)
         {
-            transform.localScale = new Vector3(s, s, 1f);
+            transform.localScale = new Vector3(scale, scale, 1f);
         }
         #endregion win feedback
-
-        private void OnDisable()
-        {
-            StopWin();
-        }
     }
 }

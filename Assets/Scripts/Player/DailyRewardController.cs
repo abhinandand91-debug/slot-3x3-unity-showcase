@@ -31,6 +31,25 @@ namespace Slot3x3
         public DailyRewardStatus Status { get; private set; }
         public int[] Rewards { get { return config.dailyRewards; } }
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            if (schedule == null)
+            {
+                return;
+            }
+
+            refreshTimer += Time.unscaledDeltaTime;
+            if (refreshTimer < 1f)
+            {
+                return;
+            }
+
+            refreshTimer = 0f;
+            Refresh();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(GameObject badgeObject, DailyRewardPopup rewardPopup)
         {
             badge = badgeObject;
@@ -46,21 +65,15 @@ namespace Slot3x3
             Load();
             Refresh();
             popup.Init(this);
-            if (Status.Available) Invoke(nameof(OpenPopup), popupDelay);
+            if (Status.Available)
+            {
+                Invoke(nameof(OpenPopup), popupDelay);
+            }
         }
 
         private void OpenPopup()
         {
             popup.Open();
-        }
-
-        private void Update()
-        {
-            if (schedule == null) return;
-            refreshTimer += Time.unscaledDeltaTime;
-            if (refreshTimer < 1f) return;
-            refreshTimer = 0f;
-            Refresh();
         }
 
         public void Refresh()
@@ -73,7 +86,10 @@ namespace Slot3x3
         /// <summary>Takes the waiting reward. Returns the coins granted, or 0 if there is none yet.</summary>
         public int Claim()
         {
-            if (!Status.Available) return 0;
+            if (!Status.Available)
+            {
+                return 0;
+            }
 
             int coins = config.dailyRewards[Status.Day];
             wallet.AddCoins(coins);

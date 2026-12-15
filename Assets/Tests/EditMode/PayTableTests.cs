@@ -14,25 +14,25 @@ namespace Slot3x3.Tests
             config.BuildFullPayTable();
         }
 
-        private static int Id(SlotConfig c, string name)
+        private static int Id(SlotConfig slotConfig, string name)
         {
-            return System.Array.FindIndex(c.symbols, s => s.name == name);
+            return System.Array.FindIndex(slotConfig.symbols, array => array.name == name);
         }
 
         [Test]
         public void WildReplacesEverySubsetExceptTheFirstSymbol()
         {
-            int a = Id(config, "A");
-            var line = new PayLine(new[] { a, a, a }, 10);
+            int symbolId = Id(config, "A");
+            var line = new PayLine(new[] { symbolId, symbolId, symbolId }, 10);
 
             var variants = line.BuildWildVariants(config, 3);
 
             Assert.AreEqual(3, variants.Count);
-            Assert.IsTrue(variants.Exists(v => v.symbols[0] == a && v.symbols[1] == config.wildId && v.symbols[2] == a));
-            Assert.IsTrue(variants.Exists(v => v.symbols[0] == a && v.symbols[1] == a && v.symbols[2] == config.wildId));
-            Assert.IsTrue(variants.Exists(v => v.symbols[0] == a && v.symbols[1] == config.wildId && v.symbols[2] == config.wildId));
-            Assert.IsFalse(variants.Exists(v => v.symbols[0] == config.wildId), "wild must not replace the first symbol");
-            Assert.IsTrue(variants.TrueForAll(v => v.pay == 10));
+            Assert.IsTrue(variants.Exists(variant => variant.symbols[0] == symbolId && variant.symbols[1] == config.wildId && variant.symbols[2] == symbolId));
+            Assert.IsTrue(variants.Exists(variant => variant.symbols[0] == symbolId && variant.symbols[1] == symbolId && variant.symbols[2] == config.wildId));
+            Assert.IsTrue(variants.Exists(variant => variant.symbols[0] == symbolId && variant.symbols[1] == config.wildId && variant.symbols[2] == config.wildId));
+            Assert.IsFalse(variants.Exists(variant => variant.symbols[0] == config.wildId), "wild must not replace the first symbol");
+            Assert.IsTrue(variants.TrueForAll(variant => variant.pay == 10));
         }
 
         [Test]
@@ -61,8 +61,12 @@ namespace Slot3x3.Tests
         public void ReelStripsOnlyUseExistingSymbols()
         {
             foreach (ReelStrip strip in config.reels)
+            {
                 foreach (int id in strip.order)
+                {
                     Assert.That(id, Is.InRange(0, config.symbols.Length - 1));
+                }
+            }
         }
 
         [Test]

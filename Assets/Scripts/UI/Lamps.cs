@@ -21,15 +21,17 @@ namespace Slot3x3
 
         public LampsMode Mode { get { return mode; } set { mode = value; } }
 
-        public void Setup(List<SpriteRenderer> lampSprites)
-        {
-            bulbs = lampSprites;
-        }
-
+        //--------- Unity Methods ------
         private void Start()
         {
             SwitchOffAll();
             StartCoroutine(Run());
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(List<SpriteRenderer> lampSprites)
+        {
+            bulbs = lampSprites;
         }
 
         private IEnumerator Run()
@@ -46,28 +48,40 @@ namespace Slot3x3
                 {
                     case LampsMode.Random:
                         shownMode = mode;
-                        if (litCount < 5) Light(Random.Range(0, bulbs.Count - 1), Random.Range(1, 4));
+                        if (litCount < 5)
+                        {
+                            Light(Random.Range(0, bulbs.Count - 1), Random.Range(1, 4));
+                        }
+
                         yield return new WaitForSeconds(0.05f);
                         break;
 
                     case LampsMode.All:
                         shownMode = mode;
-                        for (int i = 0; i < bulbs.Count; i++) Light(i, 1f);
+                        for (int bulbIndex = 0; bulbIndex < bulbs.Count; bulbIndex++)
+                        {
+                            Light(bulbIndex, 1f);
+                        }
+
                         yield return new WaitForSeconds(1.5f);
                         break;
 
                     case LampsMode.Sequence:
                         shownMode = mode;
-                        for (int i = 0; i < bulbs.Count; i++)
+                        for (int bulbIndex = 0; bulbIndex < bulbs.Count; bulbIndex++)
                         {
-                            Light(i, 0.3f);
+                            Light(bulbIndex, 0.3f);
                             yield return new WaitForSeconds(0.05f);
                         }
                         yield return new WaitForSeconds(0.05f);
                         break;
 
                     case LampsMode.AllOn:
-                        if (shownMode != mode) SwitchOnAll();
+                        if (shownMode != mode)
+                        {
+                            SwitchOnAll();
+                        }
+
                         shownMode = mode;
                         yield return new WaitForSeconds(0.05f);
                         break;
@@ -82,7 +96,11 @@ namespace Slot3x3
 
         private void Light(int index, float duration)
         {
-            if (index < 0 || index >= bulbs.Count || bulbs[index].gameObject.activeSelf) return;
+            if (index < 0 || index >= bulbs.Count || bulbs[index].gameObject.activeSelf)
+            {
+                return;
+            }
+
             fades.Add(StartCoroutine(FadeBulb(bulbs[index], duration)));
         }
 
@@ -102,7 +120,11 @@ namespace Slot3x3
                 time += Time.deltaTime;
                 float progress = time / total;
                 float alpha = progress <= fadeShare ? progress / fadeShare : (1f - progress) / fadeShare;
-                if (bulb != null) bulb.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+                if (bulb != null)
+                {
+                    bulb.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+                }
+
                 yield return null;
             }
 
@@ -137,7 +159,13 @@ namespace Slot3x3
         private void StopFades()
         {
             foreach (Coroutine fade in fades)
-                if (fade != null) StopCoroutine(fade);
+            {
+                if (fade != null)
+                {
+                    StopCoroutine(fade);
+                }
+            }
+
             fades.Clear();
             litCount = 0;
         }

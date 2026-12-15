@@ -14,13 +14,7 @@ namespace Slot3x3
         private SpriteRenderer spriteRenderer;
         private float time;
 
-        public void Setup(Sprite[] animationFrames, float fps, int firstFrame)
-        {
-            frames = animationFrames;
-            framesPerSecond = fps;
-            startFrame = firstFrame;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
@@ -28,10 +22,22 @@ namespace Slot3x3
 
         private void Update()
         {
-            if (frames == null || frames.Length == 0) return;
+            if (frames == null || frames.Length == 0)
+            {
+                return;
+            }
+
             time += Time.deltaTime;
             int index = (startFrame + (int)(time * framesPerSecond)) % frames.Length;
             spriteRenderer.sprite = frames[index];
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(Sprite[] animationFrames, float fps, int firstFrame)
+        {
+            frames = animationFrames;
+            framesPerSecond = fps;
+            startFrame = firstFrame;
         }
     }
 }

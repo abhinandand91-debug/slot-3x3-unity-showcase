@@ -16,18 +16,20 @@ namespace Slot3x3
 
         public bool IsOpen { get; private set; }
 
+        //--------- Unity Methods ------
+        private void Awake()
+        {
+            root.SetActive(false);
+            collectButton.onClick.AddListener(Close);
+        }
+
+        //--------- Unity Methods ------
         public void Setup(GameObject popupRoot, Text amount, Button collect, RectTransform popupPanel)
         {
             root = popupRoot;
             amountText = amount;
             collectButton = collect;
             panel = popupPanel;
-        }
-
-        private void Awake()
-        {
-            root.SetActive(false);
-            collectButton.onClick.AddListener(Close);
         }
 
         /// <summary>Opens the panel; it closes by itself after <paramref name="autoCloseSeconds"/>.</summary>
@@ -38,21 +40,29 @@ namespace Slot3x3
             IsOpen = true;
             GameServices.Sound.PlayBigWin();
 
-            if (routine != null) StopCoroutine(routine);
+            if (routine != null)
+            {
+                StopCoroutine(routine);
+            }
+
             routine = StartCoroutine(OpenRoutine(autoCloseSeconds));
         }
 
         private IEnumerator OpenRoutine(float autoCloseSeconds)
         {
             // pop in
-            yield return Tween.Value(0.6f, 1f, 0.35f, s => panel.localScale = new Vector3(s, s, 1f), Ease.OutBounce);
+            yield return Tween.Value(0.6f, 1f, 0.35f, scale => panel.localScale = new Vector3(scale, scale, 1f), Ease.OutBounce);
             yield return new WaitForSeconds(autoCloseSeconds);
             Close();
         }
 
         public void Close()
         {
-            if (routine != null) StopCoroutine(routine);
+            if (routine != null)
+            {
+                StopCoroutine(routine);
+            }
+
             routine = null;
             root.SetActive(false);
             IsOpen = false;

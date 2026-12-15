@@ -28,11 +28,13 @@ namespace Slot3x3
         private SpriteRenderer spriteRenderer;
         private bool pointerDown;
 
+        //--------- Unity Methods ------
         private void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
+        //--------- Unity Methods ------
         public void SetSprites(Sprite normal, Sprite pressed)
         {
             normalSprite = normal;
@@ -43,21 +45,47 @@ namespace Slot3x3
 
         internal void PointerDown()
         {
-            if (!interactable) return;
+            if (!interactable)
+            {
+                return;
+            }
+
             pointerDown = true;
             GameServices.Sound.PlayButton();
-            if (toggle) Pressed = !Pressed;
-            if (pressedSprite != null) spriteRenderer.sprite = pressedSprite;
-            if (clickOnPress) Clicked?.Invoke(this);
+            if (toggle)
+            {
+                Pressed = !Pressed;
+            }
+
+            if (pressedSprite != null)
+            {
+                spriteRenderer.sprite = pressedSprite;
+            }
+
+            if (clickOnPress)
+            {
+                Clicked?.Invoke(this);
+            }
         }
 
         internal void PointerUp(bool insideButton)
         {
-            if (!pointerDown) return;
+            if (!pointerDown)
+            {
+                return;
+            }
+
             pointerDown = false;
-            if (!toggle) Pressed = false;
+            if (!toggle)
+            {
+                Pressed = false;
+            }
+
             ApplySprite();
-            if (insideButton && !clickOnPress && interactable) Clicked?.Invoke(this);
+            if (insideButton && !clickOnPress && interactable)
+            {
+                Clicked?.Invoke(this);
+            }
         }
 
         /// <summary>Returns a toggle button to its normal state.</summary>
@@ -77,7 +105,9 @@ namespace Slot3x3
         private void ApplySprite()
         {
             if (spriteRenderer != null && normalSprite != null && pressedSprite != null)
+            {
                 spriteRenderer.sprite = Pressed ? pressedSprite : normalSprite;
+            }
         }
     }
 }

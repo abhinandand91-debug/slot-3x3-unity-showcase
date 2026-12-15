@@ -22,14 +22,16 @@ namespace Slot3x3
         private Coroutine sequence;
         private readonly List<SlotTile> sparkled = new List<SlotTile>();
 
-        public void Init(WinEvaluator winEvaluator)
-        {
-            evaluator = winEvaluator;
-        }
-
+        //--------- Unity Methods ------
         private void OnValidate()
         {
             lineShowTime = Mathf.Max(3f, lineShowTime);
+        }
+
+        //--------- Unity Methods ------
+        public void Init(WinEvaluator winEvaluator)
+        {
+            evaluator = winEvaluator;
         }
 
         /// <summary>Sparkles on every winning symbol and, optionally, all winning lines shown at once.</summary>
@@ -39,10 +41,17 @@ namespace Slot3x3
 
             foreach (PaylineView line in lines.Lines)
             {
-                if (!line.IsWinning) continue;
+                if (!line.IsWinning)
+                {
+                    continue;
+                }
+
                 line.SetVisible(flashAllLines);
                 line.Flash(flashAllLines);
-                if (symbolParticles) Sparkle(line.Win.Tiles);
+                if (symbolParticles)
+                {
+                    Sparkle(line.Win.Tiles);
+                }
             }
             if (symbolParticles)
             {
@@ -77,12 +86,24 @@ namespace Slot3x3
             {
                 foreach (PaylineView line in lines.Lines)
                 {
-                    if (!line.IsWinning) continue;
-                    if (flashLines) { line.SetVisible(true); line.Flash(true); }
+                    if (!line.IsWinning)
+                    {
+                        continue;
+                    }
+
+                    if (flashLines)
+                    {
+                        line.SetVisible(true);
+                        line.Flash(true);
+                    }
                     PulseTiles(line.Win.Tiles);
                     yield return new WaitForSeconds(lineShowTime);
                     StopPulse(line.Win.Tiles);
-                    if (flashLines) { line.Flash(false); line.SetVisible(false); }
+                    if (flashLines)
+                    {
+                        line.Flash(false);
+                        line.SetVisible(false);
+                    }
                 }
 
                 if (evaluator.ScatterTiles.Count > 0)
@@ -110,23 +131,37 @@ namespace Slot3x3
 
         private void PulseTiles(List<SlotTile> tiles)
         {
-            foreach (SlotTile tile in tiles) tile.PlayWin(pulses);
+            foreach (SlotTile tile in tiles)
+            {
+                tile.PlayWin(pulses);
+            }
         }
 
         private static void StopPulse(List<SlotTile> tiles)
         {
-            foreach (SlotTile tile in tiles) tile.StopWin();
+            foreach (SlotTile tile in tiles)
+            {
+                tile.StopWin();
+            }
         }
 
         /// <summary>Stops the presentation and clears sparkles, pulses and line highlights.</summary>
         public void Cancel(bool clearSparkles = true)
         {
-            if (sequence != null) StopCoroutine(sequence);
+            if (sequence != null)
+            {
+                StopCoroutine(sequence);
+            }
+
             sequence = null;
 
             foreach (PaylineView line in lines.Lines)
             {
-                if (line.IsWinning) StopPulse(line.Win.Tiles);
+                if (line.IsWinning)
+                {
+                    StopPulse(line.Win.Tiles);
+                }
+
                 line.Flash(false);
             }
             StopPulse(evaluator.ScatterTiles);
@@ -135,7 +170,13 @@ namespace Slot3x3
             if (clearSparkles)
             {
                 foreach (SlotTile tile in sparkled)
-                    if (tile != null) tile.ShowParticles(false, null);
+                {
+                    if (tile != null)
+                    {
+                        tile.ShowParticles(false, null);
+                    }
+                }
+
                 sparkled.Clear();
             }
         }

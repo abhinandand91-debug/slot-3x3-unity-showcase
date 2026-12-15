@@ -38,7 +38,11 @@ namespace Slot3x3
         {
             Reset();
             lines.FindWins(config.FullPayTable);
-            if (config.useScatter) SearchScatter();
+            if (config.useScatter)
+            {
+                SearchScatter();
+            }
+
             SearchJackpot();
         }
 
@@ -54,14 +58,22 @@ namespace Slot3x3
             foreach (ScatterPay pay in config.scatterPayTable)
             {
                 if (pay.scattersCount > 0 && pay.scattersCount == ScatterTiles.Count)
+                {
                     ScatterWin = new LineWin(ScatterTiles, pay.pay, pay.freeSpins, pay.payMult, pay.freeSpinsMult, pay.levelProgress);
+                }
             }
-            if (ScatterWin == null) ScatterTiles = new List<SlotTile>();
+            if (ScatterWin == null)
+            {
+                ScatterTiles = new List<SlotTile>();
+            }
         }
 
         private void SearchJackpot()
         {
-            if (!config.useMegaJackpot || config.jackpotSymbolId < 0) return;
+            if (!config.useMegaJackpot || config.jackpotSymbolId < 0)
+            {
+                return;
+            }
 
             List<SlotTile> tiles = TilesWithSymbol(config.jackpotSymbolId);
             if (config.megaJackpotCount > 0 && tiles.Count >= config.megaJackpotCount)
@@ -77,7 +89,12 @@ namespace Slot3x3
             foreach (Reel reel in reels)
             {
                 for (int row = 0; row < reel.Rows; row++)
-                    if (reel.GetSymbolId(row) == symbolId) tiles.Add(reel.GetTile(row));
+                {
+                    if (reel.GetSymbolId(row) == symbolId)
+                    {
+                        tiles.Add(reel.GetTile(row));
+                    }
+                }
             }
             return tiles;
         }
@@ -90,8 +107,18 @@ namespace Slot3x3
             {
                 int total = 0;
                 foreach (PaylineView line in lines.Lines)
-                    if (line.IsWinning) total += line.Win.Pay;
-                if (ScatterWin != null) total += ScatterWin.Pay;
+                {
+                    if (line.IsWinning)
+                    {
+                        total += line.Win.Pay;
+                    }
+                }
+
+                if (ScatterWin != null)
+                {
+                    total += ScatterWin.Pay;
+                }
+
                 return total;
             }
         }
@@ -102,8 +129,18 @@ namespace Slot3x3
             {
                 int total = 0;
                 foreach (PaylineView line in lines.Lines)
-                    if (line.IsWinning) total += line.Win.FreeSpins;
-                if (ScatterWin != null) total += ScatterWin.FreeSpins;
+                {
+                    if (line.IsWinning)
+                    {
+                        total += line.Win.FreeSpins;
+                    }
+                }
+
+                if (ScatterWin != null)
+                {
+                    total += ScatterWin.FreeSpins;
+                }
+
                 return total;
             }
         }
@@ -114,8 +151,18 @@ namespace Slot3x3
             {
                 int product = 1;
                 foreach (PaylineView line in lines.Lines)
-                    if (line.IsWinning && line.Win.PayMult > 0) product *= line.Win.PayMult;
-                if (ScatterWin != null && ScatterWin.PayMult > 0) product *= ScatterWin.PayMult;
+                {
+                    if (line.IsWinning && line.Win.PayMult > 0)
+                    {
+                        product *= line.Win.PayMult;
+                    }
+                }
+
+                if (ScatterWin != null && ScatterWin.PayMult > 0)
+                {
+                    product *= ScatterWin.PayMult;
+                }
+
                 return product;
             }
         }
@@ -126,8 +173,18 @@ namespace Slot3x3
             {
                 int product = 1;
                 foreach (PaylineView line in lines.Lines)
-                    if (line.IsWinning && line.Win.FreeSpinsMult != 0) product *= line.Win.FreeSpinsMult;
-                if (ScatterWin != null && ScatterWin.FreeSpinsMult > 0) product *= ScatterWin.FreeSpinsMult;
+                {
+                    if (line.IsWinning && line.Win.FreeSpinsMult != 0)
+                    {
+                        product *= line.Win.FreeSpinsMult;
+                    }
+                }
+
+                if (ScatterWin != null && ScatterWin.FreeSpinsMult > 0)
+                {
+                    product *= ScatterWin.FreeSpinsMult;
+                }
+
                 return product;
             }
         }
@@ -138,7 +195,13 @@ namespace Slot3x3
             {
                 int count = 0;
                 foreach (PaylineView line in lines.Lines)
-                    if (line.IsWinning) count++;
+                {
+                    if (line.IsWinning)
+                    {
+                        count++;
+                    }
+                }
+
                 return count;
             }
         }

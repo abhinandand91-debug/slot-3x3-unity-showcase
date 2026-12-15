@@ -45,12 +45,22 @@ namespace Slot3x3.EditorTools
         {
             string path = Folder + file;
             var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                return existing;
+            }
 
             string name = Path.GetFileNameWithoutExtension(file);
             bool blur = name.StartsWith("Symbol Blur ");
-            if (blur) name = name.Substring("Symbol Blur ".Length);
-            if (BlurAliases.TryGetValue(name, out string alias)) name = alias;
+            if (blur)
+            {
+                name = name.Substring("Symbol Blur ".Length);
+            }
+
+            if (BlurAliases.TryGetValue(name, out string alias))
+            {
+                name = alias;
+            }
 
             if (!Symbols.TryGetValue(name, out var look))
             {
@@ -59,7 +69,11 @@ namespace Slot3x3.EditorTools
             }
 
             Color32[] pixels = Card(look.color, look.label);
-            if (blur) pixels = VerticalSmear(pixels, Width, Height, 18);
+            if (blur)
+            {
+                pixels = VerticalSmear(pixels, Width, Height, 18);
+            }
+
             return PlaceholderArt.SaveSprite(path, pixels, Width, Height, 100f);
         }
 
@@ -84,24 +98,34 @@ namespace Slot3x3.EditorTools
         }
 
         /// <summary>Averages each pixel with its neighbours above and below, like motion blur on a spinning reel.</summary>
-        private static Color32[] VerticalSmear(Color32[] src, int w, int h, int radius)
+        private static Color32[] VerticalSmear(Color32[] src, int width, int height, int radius)
         {
             var dst = new Color32[src.Length];
-            for (int x = 0; x < w; x++)
-                for (int y = 0; y < h; y++)
+            for (int column = 0; column < width; column++)
+            {
+                for (int row = 0; row < height; row++)
                 {
-                    float r = 0, g = 0, b = 0, a = 0;
+                    float red = 0, green = 0, secondAmount = 0, firstAmount = 0;
                     int count = 0;
-                    for (int k = -radius; k <= radius; k++)
+                    for (int radiusIndex = -radius; radiusIndex <= radius; radiusIndex++)
                     {
-                        int yy = y + k;
-                        if (yy < 0 || yy >= h) continue;
-                        Color32 c = src[yy * w + x];
-                        r += c.r; g += c.g; b += c.b; a += c.a;
+                        int yy = row + radiusIndex;
+                        if (yy < 0 || yy >= height)
+                        {
+                            continue;
+                        }
+
+                        Color32 color = src[yy * width + column];
+                        red += color.r;
+                        green += color.g;
+                        secondAmount += color.b;
+                        firstAmount += color.a;
                         count++;
                     }
-                    dst[y * w + x] = new Color32((byte)(r / count), (byte)(g / count), (byte)(b / count), (byte)(a / count));
+                    dst[row * width + column] = new Color32((byte)(red / count), (byte)(green / count), (byte)(secondAmount / count), (byte)(firstAmount / count));
                 }
+            }
+
             return dst;
         }
         #endregion drawing
@@ -140,25 +164,34 @@ namespace Slot3x3.EditorTools
         };
 
         /// <summary>Writes <paramref name="text"/> centred in the image, scaled up to fit the given box.</summary>
-        public static void DrawCentered(Color32[] px, int w, int h, string text, Color color, int maxWidth, int maxHeight)
+        public static void DrawCentered(Color32[] px, int width, int height, string text, Color color, int maxWidth, int maxHeight)
         {
             int textW = text.Length * (GlyphW + Spacing) - Spacing;
             int scale = Mathf.Max(1, Mathf.Min(maxWidth / textW, maxHeight / GlyphH));
-            int x0 = (w - textW * scale) / 2;
-            int y0 = (h - GlyphH * scale) / 2;
+            int x0 = (width - textW * scale) / 2;
+            int y0 = (height - GlyphH * scale) / 2;
 
-            for (int i = 0; i < text.Length; i++)
+            for (int textIndex = 0; textIndex < text.Length; textIndex++)
             {
-                if (!Glyphs.TryGetValue(char.ToUpperInvariant(text[i]), out string[] rows)) continue;
-                int gx = x0 + i * (GlyphW + Spacing) * scale;
+                if (!Glyphs.TryGetValue(char.ToUpperInvariant(text[textIndex]), out string[] rows))
+                {
+                    continue;
+                }
+
+                int gx = x0 + textIndex * (GlyphW + Spacing) * scale;
                 for (int row = 0; row < GlyphH; row++)
+                {
                     for (int col = 0; col < GlyphW; col++)
                     {
-                        if (rows[row][col] != '#') continue;
+                        if (rows[row][col] != '#')
+                        {
+                            continue;
+                        }
                         // textures start at the bottom row, glyph rows start at the top
                         int py = y0 + (GlyphH - 1 - row) * scale;
-                        PlaceholderArt.DrawRect(px, w, h, gx + col * scale, py, scale, scale, color);
+                        PlaceholderArt.DrawRect(px, width, height, gx + col * scale, py, scale, scale, color);
                     }
+                }
             }
         }
     }

@@ -49,7 +49,9 @@ namespace Slot3x3.EditorTools
             Debug.Log("Build " + summary.result + ": " + summary.outputPath + " (" + (summary.totalSize / 1024 / 1024) + " MB, " + summary.totalTime + ")");
 
             if (summary.result != BuildResult.Succeeded && Application.isBatchMode)
+            {
                 EditorApplication.Exit(1);
+            }
         }
     }
 }

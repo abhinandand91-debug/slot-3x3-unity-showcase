@@ -16,8 +16,14 @@ namespace Slot3x3
     /// <summary>The normal source: Unity's global random generator.</summary>
     public class UnityRandomSource : IRandomSource
     {
-        public int Range(int min, int max) { return UnityEngine.Random.Range(min, max); }
-        public float Range(float min, float max) { return UnityEngine.Random.Range(min, max); }
+        public int Range(int min, int max)
+        {
+            return UnityEngine.Random.Range(min, max);
+        }
+        public float Range(float min, float max)
+        {
+            return UnityEngine.Random.Range(min, max);
+        }
     }
 
     /// <summary>A repeatable source for tests and replays: the same seed always gives the same numbers.</summary>
@@ -25,9 +31,18 @@ namespace Slot3x3
     {
         private readonly System.Random random;
 
-        public SeededRandomSource(int seed) { random = new System.Random(seed); }
+        public SeededRandomSource(int seed)
+        {
+            random = new System.Random(seed);
+        }
 
-        public int Range(int min, int max) { return random.Next(min, max); }
-        public float Range(float min, float max) { return min + (float)random.NextDouble() * (max - min); }
+        public int Range(int min, int max)
+        {
+            return random.Next(min, max);
+        }
+        public float Range(float min, float max)
+        {
+            return min + (float)random.NextDouble() * (max - min);
+        }
     }
 }

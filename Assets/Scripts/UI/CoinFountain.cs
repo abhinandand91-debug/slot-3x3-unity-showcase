@@ -24,11 +24,14 @@ namespace Slot3x3
         /// <summary>Launches one burst of coins.</summary>
         public void Jump()
         {
-            if (coinPrefabs == null || coinPrefabs.Length == 0) return;
-
-            for (int i = 0; i < coinsCount; i++)
+            if (coinPrefabs == null || coinPrefabs.Length == 0)
             {
-                GameObject coin = Instantiate(coinPrefabs[i % coinPrefabs.Length], transform);
+                return;
+            }
+
+            for (int coinIndex = 0; coinIndex < coinsCount; coinIndex++)
+            {
+                GameObject coin = Instantiate(coinPrefabs[coinIndex % coinPrefabs.Length], transform);
                 coin.transform.localPosition = new Vector3(Random.Range(-radius, radius), Random.Range(-radius, radius), 0f);
                 coin.transform.localEulerAngles = new Vector3(0f, 0f, Random.Range(-30f, 30f));
                 coin.transform.localScale *= coinScale;
@@ -40,7 +43,11 @@ namespace Slot3x3
         {
             coin.gameObject.SetActive(false);
             yield return new WaitForSeconds(delay);
-            if (coin == null) yield break;
+            if (coin == null)
+            {
+                yield break;
+            }
+
             coin.gameObject.SetActive(true);
 
             Vector3 start = coin.localPosition;
@@ -55,7 +62,10 @@ namespace Slot3x3
                 coin.localPosition = start + velocity * time + acceleration * (time * time * 0.5f);
                 yield return null;
             }
-            if (coin != null) Destroy(coin.gameObject);
+            if (coin != null)
+            {
+                Destroy(coin.gameObject);
+            }
         }
     }
 }

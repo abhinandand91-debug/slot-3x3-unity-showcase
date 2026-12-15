@@ -18,7 +18,12 @@ namespace Slot3x3.EditorTools
         private struct Note
         {
             public float Hz, Seconds, Volume;
-            public Note(float hz, float seconds, float volume = 0.5f) { Hz = hz; Seconds = seconds; Volume = volume; }
+            public Note(float hz, float seconds, float volume = 0.5f)
+            {
+                Hz = hz;
+                Seconds = seconds;
+                Volume = volume;
+            }
         }
 
         /// <summary>Returns the clip with this name, writing it first if it does not exist yet.</summary>
@@ -39,20 +44,32 @@ namespace Slot3x3.EditorTools
         {
             switch (name)
             {
-                case "button": return new[] { new Note(880f, 0.05f, 0.4f) };
-                case "window": return new[] { new Note(660f, 0.06f, 0.35f), new Note(990f, 0.08f, 0.35f) };
-                case "spin": return new[] { new Note(0f, 1.2f, 0.12f) };
-                case "lose": return new[] { new Note(330f, 0.12f, 0.35f), new Note(262f, 0.2f, 0.35f) };
-                case "win": return new[] { new Note(523f, 0.08f), new Note(659f, 0.08f), new Note(784f, 0.16f) };
-                case "bigwin": return new[] { new Note(523f, 0.1f), new Note(659f, 0.1f), new Note(784f, 0.1f), new Note(1047f, 0.35f) };
-                case "bonus": return new[] { new Note(784f, 0.07f), new Note(988f, 0.07f), new Note(1175f, 0.07f), new Note(1568f, 0.2f) };
+                case "button":
+                    return new[] { new Note(880f, 0.05f, 0.4f) };
+                case "window":
+                    return new[] { new Note(660f, 0.06f, 0.35f), new Note(990f, 0.08f, 0.35f) };
+                case "spin":
+                    return new[] { new Note(0f, 1.2f, 0.12f) };
+                case "lose":
+                    return new[] { new Note(330f, 0.12f, 0.35f), new Note(262f, 0.2f, 0.35f) };
+                case "win":
+                    return new[] { new Note(523f, 0.08f), new Note(659f, 0.08f), new Note(784f, 0.16f) };
+                case "bigwin":
+                    return new[] { new Note(523f, 0.1f), new Note(659f, 0.1f), new Note(784f, 0.1f), new Note(1047f, 0.35f) };
+                case "bonus":
+                    return new[] { new Note(784f, 0.07f), new Note(988f, 0.07f), new Note(1175f, 0.07f), new Note(1568f, 0.2f) };
                 case "music":
                     // a slow, quiet arpeggio that loops
                     float[] melody = { 262f, 330f, 392f, 330f, 294f, 349f, 440f, 349f };
                     var notes = new Note[melody.Length * 2];
-                    for (int i = 0; i < notes.Length; i++) notes[i] = new Note(melody[i % melody.Length], 0.4f, 0.12f);
+                    for (int noteIndex = 0; noteIndex < notes.Length; noteIndex++)
+                    {
+                        notes[noteIndex] = new Note(melody[noteIndex % melody.Length], 0.4f, 0.12f);
+                    }
+
                     return notes;
-                default: throw new ArgumentException("Unknown sound " + name);
+                default:
+                    throw new ArgumentException("Unknown sound " + name);
             }
         }
 
@@ -60,22 +77,25 @@ namespace Slot3x3.EditorTools
         private static float[] Render(Note[] notes)
         {
             int total = 0;
-            foreach (Note n in notes) total += (int)(n.Seconds * SampleRate);
+            foreach (Note note in notes)
+            {
+                total += (int)(note.Seconds * SampleRate);
+            }
 
             var samples = new float[total];
             var noise = new System.Random(1);
             int offset = 0;
-            foreach (Note n in notes)
+            foreach (Note note in notes)
             {
-                int length = (int)(n.Seconds * SampleRate);
-                for (int i = 0; i < length; i++)
+                int length = (int)(note.Seconds * SampleRate);
+                for (int index = 0; index < length; index++)
                 {
-                    float t = i / (float)SampleRate;
-                    float wave = n.Hz <= 0f
+                    float time = index / (float)SampleRate;
+                    float wave = note.Hz <= 0f
                         ? (float)(noise.NextDouble() * 2.0 - 1.0)
-                        : Mathf.Sin(2f * Mathf.PI * n.Hz * t) + 0.3f * Mathf.Sin(6f * Mathf.PI * n.Hz * t);
-                    float envelope = Mathf.Min(1f, i / 200f) * Mathf.Min(1f, (length - i) / 800f);
-                    samples[offset + i] = wave * envelope * n.Volume * 0.7f;
+                        : Mathf.Sin(2f * Mathf.PI * note.Hz * time) + 0.3f * Mathf.Sin(6f * Mathf.PI * note.Hz * time);
+                    float envelope = Mathf.Min(1f, index / 200f) * Mathf.Min(1f, (length - index) / 800f);
+                    samples[offset + index] = wave * envelope * note.Volume * 0.7f;
                 }
                 offset += length;
             }
@@ -102,7 +122,11 @@ namespace Slot3x3.EditorTools
                 writer.Write((short)16);       // bits per sample
                 writer.Write("data".ToCharArray());
                 writer.Write(dataSize);
-                foreach (float s in samples) writer.Write((short)(Mathf.Clamp(s, -1f, 1f) * short.MaxValue));
+                foreach (float sample in samples)
+                {
+                    writer.Write((short)(Mathf.Clamp(sample, -1f, 1f) * short.MaxValue));
+                }
+
                 return stream.ToArray();
             }
         }

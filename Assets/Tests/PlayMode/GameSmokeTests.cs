@@ -34,7 +34,13 @@ namespace Slot3x3.Tests
 
             // close the daily reward (or any other) window that greets a new player, so the reels are visible
             foreach (PopupWindow popup in UnityEngine.Object.FindObjectsByType<PopupWindow>(FindObjectsSortMode.None))
-                if (popup.IsOpen) popup.Close();
+            {
+                if (popup.IsOpen)
+                {
+                    popup.Close();
+                }
+            }
+
             yield return null;
 
             SaveScreenshotIfAsked();
@@ -43,7 +49,10 @@ namespace Slot3x3.Tests
         private static void SaveScreenshotIfAsked()
         {
             string path = Environment.GetEnvironmentVariable("SHOWCASE_SHOT");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
 
             const int width = 1600, height = 1200;
             Camera cam = Camera.main;

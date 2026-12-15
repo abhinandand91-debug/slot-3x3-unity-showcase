@@ -12,7 +12,11 @@ namespace Slot3x3.EditorTools
 
         private static Canvas WindowCanvas(Camera cam)
         {
-            if (windowCanvas != null) return windowCanvas;
+            if (windowCanvas != null)
+            {
+                return windowCanvas;
+            }
+
             var go = new GameObject("CanvasWindows", typeof(RectTransform));
             windowCanvas = go.AddComponent<Canvas>();
             windowCanvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -61,20 +65,20 @@ namespace Slot3x3.EditorTools
 
             // winning combinations, two columns of six rows
             const float rowHeight = 135f;
-            for (int i = 0; i < config.payTable.Count; i++)
+            for (int payTableIndex = 0; payTableIndex < config.payTable.Count; payTableIndex++)
             {
-                PayLine line = config.payTable[i];
-                float x = i < 6 ? -820f : -150f;
-                float y = 255f - (i % 6) * rowHeight;
+                PayLine line = config.payTable[payTableIndex];
+                float xPosition = payTableIndex < 6 ? -820f : -150f;
+                float yPosition = 255f - (payTableIndex % 6) * rowHeight;
 
-                for (int s = 0; s < 3; s++)
+                for (int step = 0; step < 3; step++)
                 {
-                    Sprite sprite = config.symbols[line.symbols[s]].sprite;
-                    UIImage(UICentered("Symbol", plate, new Vector2(x + s * 125f, y), new Vector2(115f, 100f)), sprite);
+                    Sprite sprite = config.symbols[line.symbols[step]].sprite;
+                    UIImage(UICentered("Symbol", plate, new Vector2(xPosition + step * 125f, yPosition), new Vector2(115f, 100f)), sprite);
                 }
 
                 string reward = line.freeSpins > 0 ? line.freeSpins + " FREE SPINS" : "x " + line.pay;
-                var label = BitmapText(UICentered("Pay", plate, new Vector2(x + 480f, y), new Vector2(300f, 90f)), reward, LettersFont, 52, Color.white);
+                var label = BitmapText(UICentered("Pay", plate, new Vector2(xPosition + 480f, yPosition), new Vector2(300f, 90f)), reward, LettersFont, 52, Color.white);
                 label.alignment = TextAnchor.MiddleLeft;
             }
 
@@ -137,11 +141,11 @@ namespace Slot3x3.EditorTools
             return button;
         }
 
-        private static Button ToggleRow(RectTransform plate, string label, float y, Sprite sprite)
+        private static Button ToggleRow(RectTransform plate, string label, float yPosition, Sprite sprite)
         {
-            var text = BitmapText(UICentered(label + "Label", plate, new Vector2(-190f, y), new Vector2(300f, 100f)), label, LettersFont, 64, Color.white);
+            var text = BitmapText(UICentered(label + "Label", plate, new Vector2(-190f, yPosition), new Vector2(300f, 100f)), label, LettersFont, 64, Color.white);
             text.alignment = TextAnchor.MiddleLeft;
-            RectTransform rect = UICentered(label + "Toggle", plate, new Vector2(210f, y), new Vector2(228f, 134f));
+            RectTransform rect = UICentered(label + "Toggle", plate, new Vector2(210f, yPosition), new Vector2(228f, 134f));
             Image image = UIImage(rect, sprite, true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -149,7 +153,7 @@ namespace Slot3x3.EditorTools
             return button;
         }
         #endregion settings
-    
+
         #region daily reward
         private static DailyRewardPopup BuildDailyRewardWindow(Camera cam, SlotConfig config)
         {
@@ -166,14 +170,14 @@ namespace Slot3x3.EditorTools
             Sprite coin = LoadSprite(ArtPopups + "Coin-BigWin.png");
             const float step = 290f;
 
-            for (int i = 0; i < days; i++)
+            for (int dayIndex = 0; dayIndex < days; dayIndex++)
             {
-                float x = (i - (days - 1) * 0.5f) * step - 40f;
-                RectTransform cell = UICentered("Day " + (i + 1), plate, new Vector2(x, 30f), new Vector2(260f, 380f));
-                plates[i] = UIImage(cell, null); // no sprite = a solid colour block that the popup tints
-                dayTexts[i] = BitmapText(UICentered("DayText", cell, new Vector2(0f, 145f), new Vector2(240f, 70f)), "DAY " + (i + 1), LettersFont, 44, Color.white);
+                float xPosition = (dayIndex - (days - 1) * 0.5f) * step - 40f;
+                RectTransform cell = UICentered("Day " + (dayIndex + 1), plate, new Vector2(xPosition, 30f), new Vector2(260f, 380f));
+                plates[dayIndex] = UIImage(cell, null); // no sprite = a solid colour block that the popup tints
+                dayTexts[dayIndex] = BitmapText(UICentered("DayText", cell, new Vector2(0f, 145f), new Vector2(240f, 70f)), "DAY " + (dayIndex + 1), LettersFont, 44, Color.white);
                 UIImage(UICentered("Coin", cell, new Vector2(0f, 25f), new Vector2(130f, 130f)), coin);
-                amountTexts[i] = BitmapText(UICentered("Amount", cell, new Vector2(0f, -115f), new Vector2(250f, 80f)), "0", "TradesmithRound_SEFont_5 (90)", 56, Color.white);
+                amountTexts[dayIndex] = BitmapText(UICentered("Amount", cell, new Vector2(0f, -115f), new Vector2(250f, 80f)), "0", "TradesmithRound_SEFont_5 (90)", 56, Color.white);
             }
 
             RectTransform collectRect = UICentered("ButtonCollect", plate, new Vector2(-40f, -395f), new Vector2(520f, 170f));

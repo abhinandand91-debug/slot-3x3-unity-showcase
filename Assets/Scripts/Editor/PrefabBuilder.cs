@@ -62,18 +62,20 @@ namespace Slot3x3.EditorTools
         public static GameObject[] CreateCoins()
         {
             var frames = new Sprite[7];
-            for (int i = 0; i < frames.Length; i++)
-                frames[i] = LoadSprite("Assets/Art/Coins/Coin Spin " + (i + 1) + ".png");
+            for (int frameIndex = 0; frameIndex < frames.Length; frameIndex++)
+            {
+                frames[frameIndex] = LoadSprite("Assets/Art/Coins/Coin Spin " + (frameIndex + 1) + ".png");
+            }
 
             var coins = new GameObject[3];
-            for (int c = 0; c < coins.Length; c++)
+            for (int coinIndex = 0; coinIndex < coins.Length; coinIndex++)
             {
-                var go = new GameObject("Coin" + (c + 1));
+                var go = new GameObject("Coin" + (coinIndex + 1));
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = frames[0];
                 sr.sortingOrder = 140;
-                go.AddComponent<SpriteFrameAnimator>().Setup(frames, 14f, c * 2);
-                coins[c] = SaveAsPrefab(go, "Coin" + (c + 1));
+                go.AddComponent<SpriteFrameAnimator>().Setup(frames, 14f, coinIndex * 2);
+                coins[coinIndex] = SaveAsPrefab(go, "Coin" + (coinIndex + 1));
             }
             return coins;
         }
@@ -89,7 +91,10 @@ namespace Slot3x3.EditorTools
 
         private static void EnsureFolder()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Prefabs")) AssetDatabase.CreateFolder("Assets", "Prefabs");
+            if (!AssetDatabase.IsValidFolder("Assets/Prefabs"))
+            {
+                AssetDatabase.CreateFolder("Assets", "Prefabs");
+            }
         }
     }
 }

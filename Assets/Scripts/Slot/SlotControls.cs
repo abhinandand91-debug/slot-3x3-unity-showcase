@@ -63,7 +63,14 @@ namespace Slot3x3
         public void Init(SlotConfig slotConfig, SlotMachine slotMachine, PlayerWallet playerWallet)
         {
             config = slotConfig;
-            if (hold != null) { hold.gameObject.SetActive(config.useHold); if (config.useHold) hold.Init(config); }
+            if (hold != null)
+            {
+                hold.gameObject.SetActive(config.useHold);
+                if (config.useHold)
+                {
+                    hold.Init(config);
+                }
+            }
             machine = slotMachine;
             wallet = playerWallet;
 
@@ -78,7 +85,11 @@ namespace Slot3x3
             linesMinusButton.Clicked += _ => lines.SetSelectedCount(SelectedLines - 1, false);
 
             lines.SelectionChanged += (count, burn) => RefreshBet();
-            if (UseHold) hold.MultiplierChanged += _ => RefreshBet();
+            if (UseHold)
+            {
+                hold.MultiplierChanged += _ => RefreshBet();
+            }
+
             wallet.CoinsChanged += OnCoinsChanged;
             wallet.WinCoinsChanged += OnWinChanged;
 
@@ -97,10 +108,17 @@ namespace Slot3x3
         /// <summary>Enables or disables the control buttons; the spin button has its own flag.</summary>
         public void SetControlActivity(bool controls, bool spin)
         {
-            foreach (SceneButton button in controlButtons) button.interactable = controls;
+            foreach (SceneButton button in controlButtons)
+            {
+                button.interactable = controls;
+            }
+
             spinButton.interactable = spin;
             lines.SetInteractable(controls);
-            if (UseHold) hold.SetInteractable(controls);
+            if (UseHold)
+            {
+                hold.SetInteractable(controls);
+            }
         }
         #endregion activity
 
@@ -154,7 +172,11 @@ namespace Slot3x3
         /// <summary>Takes the total bet from the player's balance; false if they cannot afford it.</summary>
         public bool ApplyBet()
         {
-            if (!wallet.HasMoneyForBet(TotalBet)) return false;
+            if (!wallet.HasMoneyForBet(TotalBet))
+            {
+                return false;
+            }
+
             wallet.AddCoins(-TotalBet);
             return true;
         }
@@ -171,7 +193,11 @@ namespace Slot3x3
         /// <summary>Uses one free spin if there is any.</summary>
         public bool ApplyFreeSpin()
         {
-            if (!HasFreeSpins) return false;
+            if (!HasFreeSpins)
+            {
+                return false;
+            }
+
             AddFreeSpins(-1);
             return true;
         }
@@ -200,7 +226,10 @@ namespace Slot3x3
         /// <summary>Grows the progressive jackpot; called once per spin.</summary>
         public void IncreaseJackpot()
         {
-            if (config.useMegaJackpot) SetMegaJackpot(MegaJackpot + config.jackpotIncrement);
+            if (config.useMegaJackpot)
+            {
+                SetMegaJackpot(MegaJackpot + config.jackpotIncrement);
+            }
         }
 
         public void ResetJackpot()
@@ -224,14 +253,30 @@ namespace Slot3x3
         #region displayed numbers
         private void OnCoinsChanged(int coins)
         {
-            if (balanceTween != null) StopCoroutine(balanceTween);
-            balanceTween = StartCoroutine(CountTo(shownBalance, coins, 1f, v => { shownBalance = v; balanceText.text = NumberFormat.Coins(Mathf.RoundToInt(v)); }));
+            if (balanceTween != null)
+            {
+                StopCoroutine(balanceTween);
+            }
+
+            balanceTween = StartCoroutine(CountTo(shownBalance, coins, 1f, shownValue =>
+            {
+                shownBalance = shownValue;
+                balanceText.text = NumberFormat.Coins(Mathf.RoundToInt(shownValue));
+            }));
         }
 
         private void OnWinChanged(int coins)
         {
-            if (winTween != null) StopCoroutine(winTween);
-            winTween = StartCoroutine(CountTo(shownWin, coins, 0.5f, v => { shownWin = v; winText.text = NumberFormat.Coins(Mathf.RoundToInt(v)); }));
+            if (winTween != null)
+            {
+                StopCoroutine(winTween);
+            }
+
+            winTween = StartCoroutine(CountTo(shownWin, coins, 0.5f, shownValue =>
+            {
+                shownWin = shownValue;
+                winText.text = NumberFormat.Coins(Mathf.RoundToInt(shownValue));
+            }));
         }
 
         private static IEnumerator CountTo(float from, float to, float duration, Action<float> apply)

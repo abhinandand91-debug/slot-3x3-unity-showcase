@@ -10,7 +10,7 @@ namespace Slot3x3.EditorTools
         public const string ConfigPath = "Assets/Data/ClassicSlotConfig.asset";
 
         // symbol ids, in the order of the SlotConfig.symbols list
-        public const int A = 0, J = 1, K = 2, Q = 3, Ten = 4, Seven = 5, Bar1 = 6, Bar2 = 7, Bar3 = 8,
+        public const int Ace = 0, Jack = 1, King = 2, Queen = 3, Ten = 4, Seven = 5, Bar1 = 6, Bar2 = 7, Bar3 = 8,
                          Bell = 9, FreeSpin = 10, Scatter = 11, Wild = 12, Jackpot = 13;
 
         public static SlotConfig CreateOrUpdate()
@@ -49,14 +49,14 @@ namespace Slot3x3.EditorTools
             config.tilesPerReel = 30;
             config.reels = new[]
             {
-                Reel(0.1f, A, J, K, Q, J, Bar2, Ten, Seven, Bell, Bar1, Bar3, FreeSpin, Scatter, Wild, Jackpot, Ten, Bell),
-                Reel(0.2f, A, Bar2, J, K, Q, Ten, Bar1, Bell, FreeSpin, A, Scatter, Wild, Jackpot, Ten, Jackpot, Seven, Bar3, A),
-                Reel(0.3f, A, J, Bar3, K, Q, Bar2, Ten, Seven, Bar1, Bell, FreeSpin, A, Scatter, Wild, Jackpot, Ten, Jackpot, A),
+                Reel(0.1f, Ace, Jack, King, Queen, Jack, Bar2, Ten, Seven, Bell, Bar1, Bar3, FreeSpin, Scatter, Wild, Jackpot, Ten, Bell),
+                Reel(0.2f, Ace, Bar2, Jack, King, Queen, Ten, Bar1, Bell, FreeSpin, Ace, Scatter, Wild, Jackpot, Ten, Jackpot, Seven, Bar3, Ace),
+                Reel(0.3f, Ace, Jack, Bar3, King, Queen, Bar2, Ten, Seven, Bar1, Bell, FreeSpin, Ace, Scatter, Wild, Jackpot, Ten, Jackpot, Ace),
             };
 
             config.payTable = new List<PayLine>
             {
-                Line(A, 10), Line(J, 15), Line(K, 20), Line(Q, 25), Line(Ten, 30),
+                Line(Ace, 10), Line(Jack, 15), Line(King, 20), Line(Queen, 25), Line(Ten, 30),
                 Line(Bar1, 120), Line(Bar2, 130), Line(Bar3, 150), Line(Seven, 160), Line(Bell, 170),
                 Line(FreeSpin, 0, 3), Line(Wild, 200),
             };
@@ -66,9 +66,12 @@ namespace Slot3x3.EditorTools
                 new ScatterPay { scattersCount = 5, levelProgress = 100f },
             };
 
-            config.inRotTime = 0.15f; config.inRotAngle = 7f;
-            config.outRotTime = 0.15f; config.outRotAngle = 7f;
-            config.mainRotateTime = 3f; config.mainRotateTimeRandomize = 10;
+            config.inRotTime = 0.15f;
+            config.inRotAngle = 7f;
+            config.outRotTime = 0.15f;
+            config.outRotAngle = 7f;
+            config.mainRotateTime = 3f;
+            config.mainRotateTimeRandomize = 10;
 
             config.startCoins = 500;
             config.maxLineBet = 20;
@@ -115,7 +118,11 @@ namespace Slot3x3.EditorTools
 
         private static void EnsureFolder(string path)
         {
-            if (AssetDatabase.IsValidFolder(path)) return;
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
             string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
             AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
         }

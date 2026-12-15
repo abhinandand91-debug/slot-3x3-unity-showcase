@@ -11,16 +11,18 @@ namespace Slot3x3
 
         public bool IsOpen { get { return root.activeSelf; } }
 
-        public void Setup(GameObject windowRoot, Button close)
-        {
-            root = windowRoot;
-            closeButton = close;
-        }
-
+        //--------- Unity Methods ------
         protected virtual void Awake()
         {
             root.SetActive(false);
             closeButton.onClick.AddListener(Close);
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(GameObject windowRoot, Button close)
+        {
+            root = windowRoot;
+            closeButton = close;
         }
 
         public virtual void Open()

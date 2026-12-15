@@ -7,28 +7,45 @@ namespace Slot3x3
     /// <summary>Easing curves that map a normalized time t (0..1) to a normalized progress (0..1).</summary>
     public static class Easing
     {
-        public static float Evaluate(Ease ease, float t)
+        public static float Evaluate(Ease ease, float progress)
         {
-            t = Mathf.Clamp01(t);
+            progress = Mathf.Clamp01(progress);
             switch (ease)
             {
-                case Ease.InSine: return 1f - Mathf.Cos(t * Mathf.PI * 0.5f);
-                case Ease.OutSine: return Mathf.Sin(t * Mathf.PI * 0.5f);
-                case Ease.InCirc: return 1f - Mathf.Sqrt(1f - t * t);
-                case Ease.OutBounce: return OutBounce(t);
-                default: return t;
+                case Ease.InSine:
+                    return 1f - Mathf.Cos(progress * Mathf.PI * 0.5f);
+                case Ease.OutSine:
+                    return Mathf.Sin(progress * Mathf.PI * 0.5f);
+                case Ease.InCirc:
+                    return 1f - Mathf.Sqrt(1f - progress * progress);
+                case Ease.OutBounce:
+                    return OutBounce(progress);
+                default:
+                    return progress;
             }
         }
 
-        private static float OutBounce(float t)
+        private static float OutBounce(float progress)
         {
             const float n1 = 7.5625f;
             const float d1 = 2.75f;
-            if (t < 1f / d1) return n1 * t * t;
-            if (t < 2f / d1) { t -= 1.5f / d1; return n1 * t * t + 0.75f; }
-            if (t < 2.5f / d1) { t -= 2.25f / d1; return n1 * t * t + 0.9375f; }
-            t -= 2.625f / d1;
-            return n1 * t * t + 0.984375f;
+            if (progress < 1f / d1)
+            {
+                return n1 * progress * progress;
+            }
+
+            if (progress < 2f / d1)
+            {
+                progress -= 1.5f / d1;
+                return n1 * progress * progress + 0.75f;
+            }
+            if (progress < 2.5f / d1)
+            {
+                progress -= 2.25f / d1;
+                return n1 * progress * progress + 0.9375f;
+            }
+            progress -= 2.625f / d1;
+            return n1 * progress * progress + 0.984375f;
         }
     }
 }

@@ -28,9 +28,12 @@ namespace Slot3x3.Tests
         [Test]
         public void SeededRandomRepeatsTheSameSequence()
         {
-            var a = new SeededRandomSource(123);
-            var b = new SeededRandomSource(123);
-            for (int i = 0; i < 20; i++) Assert.AreEqual(a.Range(0, 100), b.Range(0, 100));
+            var firstSource = new SeededRandomSource(123);
+            var secondSource = new SeededRandomSource(123);
+            for (int index = 0; index < 20; index++)
+            {
+                Assert.AreEqual(firstSource.Range(0, 100), secondSource.Range(0, 100));
+            }
         }
 
         [Test]

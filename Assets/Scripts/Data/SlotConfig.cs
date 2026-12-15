@@ -94,22 +94,37 @@ namespace Slot3x3
         {
             get
             {
-                if (fullPayTable == null) BuildFullPayTable();
+                if (fullPayTable == null)
+                {
+                    BuildFullPayTable();
+                }
+
                 return fullPayTable;
             }
         }
+        //--------- Unity Methods ------
+        private void OnValidate()
+        {
+            fullPayTable = null;
+        }
 
+        private void OnEnable()
+        {
+            fullPayTable = null;
+        }
+
+        //--------- Unity Methods ------
         public void BuildFullPayTable()
         {
             fullPayTable = new List<PayLine>();
             foreach (PayLine line in payTable)
             {
                 fullPayTable.Add(line);
-                if (useWild) fullPayTable.AddRange(line.BuildWildVariants(this, reels.Length));
+                if (useWild)
+                {
+                    fullPayTable.AddRange(line.BuildWildVariants(this, reels.Length));
+                }
             }
         }
-
-        private void OnEnable() { fullPayTable = null; }
-        private void OnValidate() { fullPayTable = null; }
     }
 }

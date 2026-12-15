@@ -38,7 +38,22 @@ namespace Slot3x3
         /// <summary>Strip position (0..strip length-1) of the symbol in the bottom row.</summary>
         public int CurrentOrderPosition { get; private set; }
         public bool IsSpinning { get { return spinRoutine != null; } }
-        public Transform RowAnchor(int row) { return rows[row]; }
+
+        //--------- Unity Methods ------
+        private void OnDisable()
+        {
+            if (spinRoutine != null)
+            {
+                StopCoroutine(spinRoutine);
+            }
+
+            spinRoutine = null;
+        }
+        //--------- Unity Methods ------
+        public Transform RowAnchor(int row)
+        {
+            return rows[row];
+        }
 
         #region build
         public void Build(SlotConfig slotConfig, int reelIndex, SlotTile tilePrefab)
@@ -61,12 +76,12 @@ namespace Slot3x3
             baseAngle = Mathf.Abs(bottomY) < radius ? Mathf.Asin(bottomY / radius) * Mathf.Rad2Deg : 0f;
 
             tiles = new SlotTile[tileCount];
-            for (int i = 0; i < tileCount; i++)
+            for (int tileIndex = 0; tileIndex < tileCount; tileIndex++)
             {
                 SlotTile tile = Instantiate(tilePrefab, tilesRoot);
-                tile.name = "SlotTile " + i.ToString("00");
-                tile.StripIndex = i;
-                tiles[i] = tile;
+                tile.name = "SlotTile " + tileIndex.ToString("00");
+                tile.StripIndex = tileIndex;
+                tiles[tileIndex] = tile;
             }
 
             spacingWorld = (tileSizeY + gapY) * transform.lossyScale.y;
@@ -88,9 +103,9 @@ namespace Slot3x3
             float minOffset = (-180f - baseAngle) / anglePerTile;
             float maxOffset = minOffset + tileCount;
 
-            for (int i = 0; i < tileCount; i++)
+            for (int tileIndex = 0; tileIndex < tileCount; tileIndex++)
             {
-                SlotTile tile = tiles[i];
+                SlotTile tile = tiles[tileIndex];
                 float offset = tile.StripIndex - scroll;
                 if (offset < minOffset || offset >= maxOffset)
                 {
@@ -100,21 +115,25 @@ namespace Slot3x3
                 }
 
                 int id = strip.order[Mod(tile.StripIndex, strip.Length)];
-                if (tile.SymbolId != id) tile.SetSymbol(id, config.symbols[id]);
+                if (tile.SymbolId != id)
+                {
+                    tile.SetSymbol(id, config.symbols[id]);
+                }
+
                 tile.SetBlur(blur);
 
                 float angle = baseAngle + offset * anglePerTile;
                 float rad = angle * Mathf.Deg2Rad;
-                Transform t = tile.transform;
-                t.localPosition = new Vector3(0f, radius * Mathf.Sin(rad), -radius * Mathf.Cos(rad));
-                t.localRotation = Quaternion.Euler(angle, 0f, 0f);
+                Transform targetTransform = tile.transform;
+                targetTransform.localPosition = new Vector3(0f, radius * Mathf.Sin(rad), -radius * Mathf.Cos(rad));
+                targetTransform.localRotation = Quaternion.Euler(angle, 0f, 0f);
             }
         }
 
         private static int Mod(int value, int length)
         {
-            int m = value % length;
-            return m < 0 ? m + length : m;
+            int remainder = value % length;
+            return remainder < 0 ? remainder + length : remainder;
         }
         #endregion tile placement
 
@@ -124,7 +143,13 @@ namespace Slot3x3
         {
             int stripIndex = Mathf.RoundToInt(scroll) + (rows.Length - 1 - row);
             foreach (SlotTile tile in tiles)
-                if (tile.StripIndex == stripIndex) return tile;
+            {
+                if (tile.StripIndex == stripIndex)
+                {
+                    return tile;
+                }
+            }
+
             return null;
         }
 
@@ -148,7 +173,11 @@ namespace Slot3x3
         /// </summary>
         public void Spin(int stopPosition, Action onStopped)
         {
-            if (spinRoutine != null) StopCoroutine(spinRoutine);
+            if (spinRoutine != null)
+            {
+                StopCoroutine(spinRoutine);
+            }
+
             spinRoutine = StartCoroutine(SpinRoutine(stopPosition, onStopped));
         }
 
@@ -172,22 +201,16 @@ namespace Slot3x3
             float finish = start + total;
 
             // 1. wind back (the reel moves up a little)
-            yield return Tween.Value(0f, inUnits, inTime, v => SetScroll(start - v, true), Ease.Linear, strip.spinStartDelay);
+            yield return Tween.Value(0f, inUnits, inTime, scrollPosition => SetScroll(start - scrollPosition, true), Ease.Linear, strip.spinStartDelay);
             // 2. main run, overshooting the target by the out angle
-            yield return Tween.Value(start - inUnits, finish + outUnits, mainTime, v => SetScroll(v, true));
+            yield return Tween.Value(start - inUnits, finish + outUnits, mainTime, scrollPosition => SetScroll(scrollPosition, true));
             // 3. settle back onto the target
-            yield return Tween.Value(finish + outUnits, finish, outTime, v => SetScroll(v, true));
+            yield return Tween.Value(finish + outUnits, finish, outTime, scrollPosition => SetScroll(scrollPosition, true));
 
             SetScroll(finish, false);
             CurrentOrderPosition = Mod(stopPosition, strip.Length);
             spinRoutine = null;
             onStopped?.Invoke();
-        }
-
-        private void OnDisable()
-        {
-            if (spinRoutine != null) StopCoroutine(spinRoutine);
-            spinRoutine = null;
         }
         #endregion spinning
     }

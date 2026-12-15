@@ -34,13 +34,18 @@ namespace Slot3x3
         public void Init(DailyRewardController rewards)
         {
             controller = rewards;
-            for (int i = 0; i < amountTexts.Length; i++)
-                amountTexts[i].text = NumberFormat.Coins(controller.Rewards[i]);
+            for (int amountTextIndex = 0; amountTextIndex < amountTexts.Length; amountTextIndex++)
+            {
+                amountTexts[amountTextIndex].text = NumberFormat.Coins(controller.Rewards[amountTextIndex]);
+            }
 
             collectButton.onClick.AddListener(() =>
             {
                 int coins = controller.Claim();
-                if (coins > 0) GameServices.Sound.PlayWinCoins();
+                if (coins > 0)
+                {
+                    GameServices.Sound.PlayWinCoins();
+                }
             });
             Refresh();
         }
@@ -53,15 +58,19 @@ namespace Slot3x3
 
         public void Refresh()
         {
-            if (controller == null) return;
+            if (controller == null)
+            {
+                return;
+            }
+
             DailyRewardStatus status = controller.Status;
 
-            for (int i = 0; i < plates.Length; i++)
+            for (int plateIndex = 0; plateIndex < plates.Length; plateIndex++)
             {
-                bool current = i == status.Day;
-                bool taken = i < status.Day;
-                plates[i].color = current ? PlateCurrent : (taken ? PlateTaken : PlateNormal);
-                dayTexts[i].text = current && status.Available ? "GET" : "DAY " + (i + 1);
+                bool current = plateIndex == status.Day;
+                bool taken = plateIndex < status.Day;
+                plates[plateIndex].color = current ? PlateCurrent : (taken ? PlateTaken : PlateNormal);
+                dayTexts[plateIndex].text = current && status.Available ? "GET" : "DAY " + (plateIndex + 1);
             }
 
             collectButton.interactable = status.Available;

@@ -19,7 +19,8 @@ namespace Slot3x3
         [Tooltip("Multiplies the free spins won")]
         public int freeSpinsMult = 1;
 
-        public PayLine() { }
+        public PayLine()
+        { }
 
         public PayLine(int[] symbols, int pay, int freeSpins = 0)
         {
@@ -35,9 +36,19 @@ namespace Slot3x3
 
         public bool SameSymbols(PayLine other)
         {
-            if (other == null || other.symbols.Length != symbols.Length) return false;
-            for (int i = 0; i < symbols.Length; i++)
-                if (symbols[i] != other.symbols[i]) return false;
+            if (other == null || other.symbols.Length != symbols.Length)
+            {
+                return false;
+            }
+
+            for (int symbolIndex = 0; symbolIndex < symbols.Length; symbolIndex++)
+            {
+                if (symbols[symbolIndex] != other.symbols[symbolIndex])
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -54,12 +65,19 @@ namespace Slot3x3
             // positions on the line where a wild is allowed to replace the symbol
             var positions = new List<int>();
             int seen = 0;
-            for (int i = 0; i < symbols.Length && i < reelCount; i++)
+            for (int index = 0; index < symbols.Length && index < reelCount; index++)
             {
-                int id = symbols[i];
-                if (id < 0 || id == config.wildId) continue;
+                int id = symbols[index];
+                if (id < 0 || id == config.wildId)
+                {
+                    continue;
+                }
+
                 if (!(seen == 0 && !config.wildInFirstPosition) && config.symbols[id].wildSubstitute)
-                    positions.Add(i);
+                {
+                    positions.Add(index);
+                }
+
                 seen++;
             }
 
@@ -69,10 +87,17 @@ namespace Slot3x3
             {
                 PayLine variant = Clone();
                 for (int bit = 0; bit < positions.Count; bit++)
-                    if ((mask & (1 << bit)) != 0) variant.symbols[positions[bit]] = config.wildId;
+                {
+                    if ((mask & (1 << bit)) != 0)
+                    {
+                        variant.symbols[positions[bit]] = config.wildId;
+                    }
+                }
 
-                if (!variant.SameSymbols(this) && !result.Exists(p => p.SameSymbols(variant)))
+                if (!variant.SameSymbols(this) && !result.Exists(payLine => payLine.SameSymbols(variant)))
+                {
                     result.Add(variant);
+                }
             }
             return result;
         }

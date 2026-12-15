@@ -46,7 +46,10 @@ namespace Slot3x3.EditorTools
         /// <summary>Draws the app icon (the lucky 7 on a violet vignette) and assigns it to every platform.</summary>
         private static void ApplyIcon()
         {
-            if (!File.Exists(IconPath)) CreateIcon();
+            if (!File.Exists(IconPath))
+            {
+                CreateIcon();
+            }
 
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
@@ -59,25 +62,30 @@ namespace Slot3x3.EditorTools
 
             // violet vignette background
             Color center = new Color(0.45f, 0.22f, 0.85f), edge = new Color(0.10f, 0.04f, 0.28f);
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
+            for (int row = 0; row < size; row++)
+            {
+                for (int column = 0; column < size; column++)
                 {
-                    float d = Vector2.Distance(new Vector2(x, y), new Vector2(size / 2f, size / 2f)) / (size * 0.72f);
-                    icon.SetPixel(x, y, Color.Lerp(center, edge, Mathf.Clamp01(d)));
+                    float distance = Vector2.Distance(new Vector2(column, row), new Vector2(size / 2f, size / 2f)) / (size * 0.72f);
+                    icon.SetPixel(column, row, Color.Lerp(center, edge, Mathf.Clamp01(distance)));
                 }
+            }
 
             // the generated 7 symbol on top
             Texture2D seven = SymbolArt.DrawTexture("7");
             float scale = size * 0.78f / seven.width;
-            int w = Mathf.RoundToInt(seven.width * scale), h = Mathf.RoundToInt(seven.height * scale);
-            int ox = (size - w) / 2, oy = (size - h) / 2;
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            int sevenWidth = Mathf.RoundToInt(seven.width * scale), sevenHeight = Mathf.RoundToInt(seven.height * scale);
+            int ox = (size - sevenWidth) / 2, oy = (size - sevenHeight) / 2;
+            for (int row = 0; row < sevenHeight; row++)
+            {
+                for (int column = 0; column < sevenWidth; column++)
                 {
-                    Color s = seven.GetPixelBilinear(x / (float)w, y / (float)h);
-                    Color bg = icon.GetPixel(ox + x, oy + y);
-                    icon.SetPixel(ox + x, oy + y, Color.Lerp(bg, new Color(s.r, s.g, s.b, 1f), s.a));
+                    Color color = seven.GetPixelBilinear(column / (float)sevenWidth, row / (float)sevenHeight);
+                    Color bg = icon.GetPixel(ox + column, oy + row);
+                    icon.SetPixel(ox + column, oy + row, Color.Lerp(bg, new Color(color.r, color.g, color.b, 1f), color.a));
                 }
+            }
+
             icon.Apply();
 
             Directory.CreateDirectory(Path.GetDirectoryName(IconPath));

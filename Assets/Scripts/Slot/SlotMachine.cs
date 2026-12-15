@@ -36,9 +36,13 @@ namespace Slot3x3
 
         private ISoundPlayer Sound { get { return GameServices.Sound; } }
 
+        //--------- Unity Methods ------
         private void Start()
         {
-            for (int i = 0; i < reels.Length; i++) reels[i].Build(config, i, tilePrefab);
+            for (int reelIndex = 0; reelIndex < reels.Length; reelIndex++)
+            {
+                reels[reelIndex].Build(config, reelIndex, tilePrefab);
+            }
 
             lines.Init(reels);
             evaluator = new WinEvaluator(config, reels, lines);
@@ -54,6 +58,7 @@ namespace Slot3x3
             SetInputActivity(true);
         }
 
+        //--------- Unity Methods ------
         /// <summary>Called by the spin and auto buttons.</summary>
         public void SpinPressed()
         {
@@ -62,7 +67,10 @@ namespace Slot3x3
 
         private void StartSpin()
         {
-            if (spinning) return;
+            if (spinning)
+            {
+                return;
+            }
 
             // leave the previous result behind
             winPresenter.Cancel();
@@ -79,8 +87,15 @@ namespace Slot3x3
             if (!controls.ApplyFreeSpin() && !controls.ApplyBet())
             {
                 controls.ResetAutoMode();
-                if (config.allowDevRefill) outOfCredits.Open();
-                else toast.Show("You have no money.", 1.5f);
+                if (config.allowDevRefill)
+                {
+                    outOfCredits.Open();
+                }
+                else
+                {
+                    toast.Show("You have no money.", 1.5f);
+                }
+
                 return;
             }
             if (controls.Auto && controls.AutoSpinsCounter >= controls.AutoSpinLimit)
@@ -89,14 +104,21 @@ namespace Slot3x3
                 return;
             }
 
-            if (spinRoutine != null) StopCoroutine(spinRoutine);
+            if (spinRoutine != null)
+            {
+                StopCoroutine(spinRoutine);
+            }
+
             spinRoutine = StartCoroutine(SpinRoutine());
         }
 
         private IEnumerator SpinRoutine()
         {
             spinning = true;
-            if (controls.Auto) controls.IncrementAutoSpins();
+            if (controls.Auto)
+            {
+                controls.IncrementAutoSpins();
+            }
 
             wallet.SetWinCoins(0);
             SetInputActivity(false);
@@ -106,24 +128,44 @@ namespace Slot3x3
             Sound.PlayRotation();
             int stopped = 0;
             bool forced = debugStops != null && debugStops.Length == reels.Length;
-            for (int i = 0; i < reels.Length; i++)
+            for (int reelIndex = 0; reelIndex < reels.Length; reelIndex++)
             {
-                if (controls.UseHold && controls.Hold.IsHeld(i)) { stopped++; continue; } // held reels stay where they are
-                reels[i].Spin(forced ? debugStops[i] : reels[i].PickRandomStop(), () => stopped++);
+                if (controls.UseHold && controls.Hold.IsHeld(reelIndex))
+                {
+                    stopped++;
+                    continue;
+                } // held reels stay where they are
+                reels[reelIndex].Spin(forced ? debugStops[reelIndex] : reels[reelIndex].PickRandomStop(), () => stopped++);
             }
-            while (stopped < reels.Length) yield return null;
+            while (stopped < reels.Length)
+            {
+                yield return null;
+            }
+
             Sound.StopRotation();
 
             // 2. look at what landed
             evaluator.Search();
             controls.IncreaseJackpot();
 
-            if (evaluator.HasAnyWin) yield return WinRoutine();
-            else LoseResult();
+            if (evaluator.HasAnyWin)
+            {
+                yield return WinRoutine();
+            }
+            else
+            {
+                LoseResult();
+            }
 
-            while (bigWinPopup.IsOpen) yield return null;
+            while (bigWinPopup.IsOpen)
+            {
+                yield return null;
+            }
 
-            if (controls.Auto || playFreeSpins) StartSpin();
+            if (controls.Auto || playFreeSpins)
+            {
+                StartSpin();
+            }
         }
 
         #region results
@@ -164,7 +206,10 @@ namespace Slot3x3
             if (Payout.IsBigWin(winCoins, config.bigWinMinCoins))
             {
                 bigWinPopup.Show(winCoins, BigWinShowSeconds);
-                while (bigWinPopup.IsOpen) yield return null;
+                while (bigWinPopup.IsOpen)
+                {
+                    yield return null;
+                }
             }
             else if (winCoins > 0)
             {
@@ -173,7 +218,11 @@ namespace Slot3x3
 
             // free spins
             int winSpins = Payout.FreeSpins(evaluator.WinFreeSpins, evaluator.FreeSpinsMultiplier, controls.LineBet, config.multiplyFreeSpinsByLineBet);
-            if (winSpins > 0) Sound.PlayWinFreeSpin(winCoins > 0 || jackpotCoins > 0 ? 1.5f : 0f);
+            if (winSpins > 0)
+            {
+                Sound.PlayWinFreeSpin(winCoins > 0 || jackpotCoins > 0 ? 1.5f : 0f);
+            }
+
             controls.AddFreeSpins(winSpins);
             playFreeSpins = controls.HasFreeSpins;
 
@@ -189,12 +238,19 @@ namespace Slot3x3
 
             // the player may act while the win is presented
             spinning = false;
-            if (!playFreeSpins) SetInputActivity(true);
+            if (!playFreeSpins)
+            {
+                SetInputActivity(true);
+            }
+
             Sound.PlayMusic();
 
             bool showDone = false;
             winPresenter.ShowSequence(true, () => showDone = true);
-            while (!showDone) yield return new WaitForSeconds(0.2f);
+            while (!showDone)
+            {
+                yield return new WaitForSeconds(0.2f);
+            }
         }
         #endregion results
 
@@ -203,8 +259,15 @@ namespace Slot3x3
         {
             if (active)
             {
-                if (controls.HasFreeSpins) controls.SetControlActivity(false, true); // keep the bet while free spins last
-                else controls.SetControlActivity(true, true);
+                if (controls.HasFreeSpins)
+                {
+                    controls.SetControlActivity(false, true);
+                    // keep the bet while free spins last
+                }
+                else
+                {
+                    controls.SetControlActivity(true, true);
+                }
             }
             else
             {

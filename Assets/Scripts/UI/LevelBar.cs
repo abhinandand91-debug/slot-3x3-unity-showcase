@@ -14,13 +14,7 @@ namespace Slot3x3
         private float fillWidth;
         private float pointerStartX;
 
-        public void Setup(Image fillImage, RectTransform pointerRect, Text level)
-        {
-            fill = fillImage;
-            pointer = pointerRect;
-            levelText = level;
-        }
-
+        //--------- Unity Methods ------
         private void Start()
         {
             wallet = PlayerWallet.Instance;
@@ -35,9 +29,21 @@ namespace Slot3x3
 
         private void OnDestroy()
         {
-            if (wallet == null) return;
+            if (wallet == null)
+            {
+                return;
+            }
+
             wallet.LevelChanged -= SetLevel;
             wallet.LevelProgressChanged -= SetProgress;
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(Image fillImage, RectTransform pointerRect, Text level)
+        {
+            fill = fillImage;
+            pointer = pointerRect;
+            levelText = level;
         }
 
         private void SetLevel(int level)
@@ -47,12 +53,12 @@ namespace Slot3x3
 
         private void SetProgress(float percent)
         {
-            float k = Mathf.Clamp01(percent / 100f);
-            fill.fillAmount = k;
-            Vector2 p = pointer.anchoredPosition;
-            p.x = pointerStartX + fillWidth * k;
-            pointer.anchoredPosition = p;
-            pointer.gameObject.SetActive(k > 0.05f);
+            float progress = Mathf.Clamp01(percent / 100f);
+            fill.fillAmount = progress;
+            Vector2 position = pointer.anchoredPosition;
+            position.x = pointerStartX + fillWidth * progress;
+            pointer.anchoredPosition = position;
+            pointer.gameObject.SetActive(progress > 0.05f);
         }
     }
 }

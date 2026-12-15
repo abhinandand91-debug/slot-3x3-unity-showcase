@@ -67,22 +67,22 @@ namespace Slot3x3.EditorTools
             GameObject holdGo = Child("Hold", controls, new Vector3(0f, -4.22f, 0f));
             var buttons = new SceneButton[3];
             float[] xs = { -4f, 0f, 4f };
-            for (int i = 0; i < buttons.Length; i++)
+            for (int buttonIndex = 0; buttonIndex < buttons.Length; buttonIndex++)
             {
-                buttons[i] = ButtonObject("HoldButton (" + i + ")", holdGo.transform, new Vector3(xs[i], 0f, 0f), normal, pressed,
+                buttons[buttonIndex] = ButtonObject("HoldButton (" + buttonIndex + ")", holdGo.transform, new Vector3(xs[buttonIndex], 0f, 0f), normal, pressed,
                                           new Vector2(3.35f, 2.13f), Vector2.zero, true, OrderButton + 1, true, false);
-                TextObject("Text", buttons[i].transform, new Vector3(0f, 0.061f, 0f), "HOLD", hudFont, hudMaterial, 0.1f,
+                TextObject("Text", buttons[buttonIndex].transform, new Vector3(0f, 0.061f, 0f), "HOLD", hudFont, hudMaterial, 0.1f,
                            TextAnchor.MiddleCenter, TextAlignment.Center, Color.white, OrderLabel + 1);
             }
 
             // "X 2" on both sides of the reels
             var multipliers = new TextMesh[2];
             Vector3[] positions = { new Vector3(-8.34f, 3.81f, 0f), new Vector3(7.36f, 3.81f, 0f) };
-            for (int i = 0; i < multipliers.Length; i++)
+            for (int multiplierIndex = 0; multiplierIndex < multipliers.Length; multiplierIndex++)
             {
-                TextMesh x = TextObject("TextMultiplierX", holdGo.transform, positions[i], "X", hudFont, hudMaterial, 0.1f,
+                TextMesh textMesh = TextObject("TextMultiplierX", holdGo.transform, positions[multiplierIndex], "X", hudFont, hudMaterial, 0.1f,
                                         TextAnchor.MiddleCenter, TextAlignment.Center, Color.white, OrderLabel);
-                multipliers[i] = TextObject("TextMultiplier", x.transform, new Vector3(0.87f, 0f, 0f), "1", hudFont, hudMaterial, 0.2f,
+                multipliers[multiplierIndex] = TextObject("TextMultiplier", textMesh.transform, new Vector3(0.87f, 0f, 0f), "1", hudFont, hudMaterial, 0.2f,
                                             TextAnchor.MiddleCenter, TextAlignment.Center, Color.white, OrderLabel);
             }
 
@@ -127,7 +127,11 @@ namespace Slot3x3.EditorTools
 
         private static float LabelSize(string buttonName)
         {
-            if (buttonName == "SpinButton") return 0.16f;
+            if (buttonName == "SpinButton")
+            {
+                return 0.16f;
+            }
+
             return buttonName.Contains("Plus") || buttonName.Contains("Minus") ? 0.26f : 0.1f;
         }
 
@@ -136,13 +140,19 @@ namespace Slot3x3.EditorTools
             switch (buttonName)
             {
                 case "BetMinusButton":
-                case "LinesMinusButton": return "-";
+                case "LinesMinusButton":
+                    return "-";
                 case "BetPlusButton":
-                case "LinesPlusButton": return "+";
-                case "SpinButton": return "SPIN";
-                case "MaxBetButton": return "MAX\nBET";
-                case "AutoSpinButton": return "AUTO";
-                default: return "";
+                case "LinesPlusButton":
+                    return "+";
+                case "SpinButton":
+                    return "SPIN";
+                case "MaxBetButton":
+                    return "MAX\nBET";
+                case "AutoSpinButton":
+                    return "AUTO";
+                default:
+                    return "";
             }
         }
 

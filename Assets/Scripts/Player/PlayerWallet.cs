@@ -32,14 +32,16 @@ namespace Slot3x3
         // where the values are kept; a throwaway memory store when saving is off
         private ISaveStore store;
 
-        public void Configure(int startCoins)
-        {
-            defaultCoins = startCoins;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             Initialize();
+        }
+
+        //--------- Unity Methods ------
+        public void Configure(int startCoins)
+        {
+            defaultCoins = startCoins;
         }
 
         /// <summary>Registers the singleton and loads the saved values (called from Awake; public so tests can run it in edit mode).</summary>
@@ -84,7 +86,11 @@ namespace Slot3x3
         private void SetCoins(int count)
         {
             count = Mathf.Max(0, count);
-            if (count == Coins) return;
+            if (count == Coins)
+            {
+                return;
+            }
+
             Coins = count;
             store.SetInt(CoinsKey, Coins);
             CoinsChanged?.Invoke(Coins);
@@ -94,7 +100,11 @@ namespace Slot3x3
         public void SetWinCoins(int count)
         {
             count = Mathf.Max(0, count);
-            if (count == WinCoins) return;
+            if (count == WinCoins)
+            {
+                return;
+            }
+
             WinCoins = count;
             WinCoinsChanged?.Invoke(WinCoins);
         }
@@ -114,7 +124,10 @@ namespace Slot3x3
             bool changed = !Mathf.Approximately(progress, LevelProgress);
             LevelProgress = progress;
             store.SetFloat(ProgressKey, LevelProgress);
-            if (changed) LevelProgressChanged?.Invoke(LevelProgress);
+            if (changed)
+            {
+                LevelProgressChanged?.Invoke(LevelProgress);
+            }
         }
 
         private void SetLevel(int level)

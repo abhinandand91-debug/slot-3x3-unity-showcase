@@ -22,6 +22,24 @@ namespace Slot3x3
         /// <summary>Raised with the new bet multiplier whenever the set of held reels changes.</summary>
         public event Action<int> MultiplierChanged;
 
+        //--------- Unity Methods ------
+        private void OnDestroy()
+        {
+            if (holdButtons == null)
+            {
+                return;
+            }
+
+            foreach (SceneButton button in holdButtons)
+            {
+                if (button != null)
+                {
+                    button.Clicked -= OnHoldClicked;
+                }
+            }
+        }
+
+        //--------- Unity Methods ------
         public void Setup(SceneButton[] buttons, TextMesh[] texts)
         {
             holdButtons = buttons;
@@ -32,15 +50,12 @@ namespace Slot3x3
         {
             maxHeld = Mathf.Max(0, config.maxHeldReels);
             multipliers = config.holdBetMultipliers;
-            foreach (SceneButton button in holdButtons) button.Clicked += OnHoldClicked;
-            RefreshTexts();
-        }
-
-        private void OnDestroy()
-        {
-            if (holdButtons == null) return;
             foreach (SceneButton button in holdButtons)
-                if (button != null) button.Clicked -= OnHoldClicked;
+            {
+                button.Clicked += OnHoldClicked;
+            }
+
+            RefreshTexts();
         }
 
         public bool IsHeld(int reel)
@@ -50,13 +65,20 @@ namespace Slot3x3
 
         public void SetInteractable(bool value)
         {
-            foreach (SceneButton button in holdButtons) button.interactable = value;
+            foreach (SceneButton button in holdButtons)
+            {
+                button.interactable = value;
+            }
         }
 
         /// <summary>Bet multiplier for a number of held reels (the last table entry is used for larger counts).</summary>
         public static int MultiplierFor(int heldCount, int[] table)
         {
-            if (table == null || table.Length == 0 || heldCount <= 0) return 1;
+            if (table == null || table.Length == 0 || heldCount <= 0)
+            {
+                return 1;
+            }
+
             return Mathf.Max(1, table[Mathf.Min(heldCount, table.Length - 1)]);
         }
 
@@ -91,7 +113,12 @@ namespace Slot3x3
         private void RefreshTexts()
         {
             foreach (TextMesh text in multiplierTexts)
-                if (text != null) text.text = Multiplier.ToString();
+            {
+                if (text != null)
+                {
+                    text.text = Multiplier.ToString();
+                }
+            }
         }
     }
 }

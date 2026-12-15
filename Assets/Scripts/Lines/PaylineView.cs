@@ -30,6 +30,16 @@ namespace Slot3x3
         /// <summary>Raised when the selector button is pressed.</summary>
         public event Action<PaylineView> SelectorPressed;
 
+        //--------- Unity Methods ------
+        private void OnDestroy()
+        {
+            if (selectorButton != null)
+            {
+                selectorButton.Clicked -= OnSelectorClicked;
+            }
+        }
+
+        //--------- Unity Methods ------
         public void Setup(int lineNumber, int[] rows, SceneButton button, TextMesh text)
         {
             number = lineNumber;
@@ -43,21 +53,25 @@ namespace Slot3x3
             reels = slotReels;
 
             var points = new List<Vector3>();
-            for (int i = 0; i < reels.Length; i++)
-                points.Add(reels[i].RowAnchor(rowPerReel[i]).position);
+            for (int reelIndex = 0; reelIndex < reels.Length; reelIndex++)
+            {
+                points.Add(reels[reelIndex].RowAnchor(rowPerReel[reelIndex]).position);
+            }
 
             var strokeObject = new GameObject("Stroke");
             strokeObject.transform.SetParent(transform, true);
             stroke = strokeObject.AddComponent<LineStroke>();
             stroke.Build(points, lineSprite, dotSprite, sortingOrder, null);
 
-            if (winText != null) winText.gameObject.SetActive(false);
-            if (selectorButton != null) selectorButton.Clicked += OnSelectorClicked;
-        }
+            if (winText != null)
+            {
+                winText.gameObject.SetActive(false);
+            }
 
-        private void OnDestroy()
-        {
-            if (selectorButton != null) selectorButton.Clicked -= OnSelectorClicked;
+            if (selectorButton != null)
+            {
+                selectorButton.Clicked += OnSelectorClicked;
+            }
         }
 
         private void OnSelectorClicked(SceneButton button)
@@ -69,30 +83,53 @@ namespace Slot3x3
         public void Select(bool burn, float burnDelay)
         {
             IsSelected = true;
-            if (burn) stroke.Burn(burnDelay); else stroke.CancelBurn();
-            if (selectorButton != null) selectorButton.SetPressedVisual(true);
+            if (burn)
+            {
+                stroke.Burn(burnDelay);
+            }
+            else
+            {
+                stroke.CancelBurn();
+            }
+
+            if (selectorButton != null)
+            {
+                selectorButton.SetPressedVisual(true);
+            }
         }
 
         public void Deselect()
         {
             IsSelected = false;
             stroke.CancelBurn();
-            if (selectorButton != null) selectorButton.SetPressedVisual(false);
+            if (selectorButton != null)
+            {
+                selectorButton.SetPressedVisual(false);
+            }
         }
 
         public void SetInteractable(bool value)
         {
-            if (selectorButton != null) selectorButton.interactable = value;
+            if (selectorButton != null)
+            {
+                selectorButton.interactable = value;
+            }
         }
         #endregion selection
 
         #region drawing
-        public void SetVisible(bool visible) { stroke.SetVisible(visible); }
+        public void SetVisible(bool visible)
+        {
+            stroke.SetVisible(visible);
+        }
 
         public void Flash(bool flashing)
         {
             stroke.Flash(flashing);
-            if (winText == null) return;
+            if (winText == null)
+            {
+                return;
+            }
 
             bool show = flashing && IsWinning && Win.Pay > 0;
             winText.gameObject.SetActive(show);
@@ -113,7 +150,10 @@ namespace Slot3x3
         {
             stroke.Flash(false);
             stroke.CancelBurn();
-            if (winText != null) winText.gameObject.SetActive(false);
+            if (winText != null)
+            {
+                winText.gameObject.SetActive(false);
+            }
         }
         #endregion drawing
 
@@ -124,18 +164,29 @@ namespace Slot3x3
             Win = null;
 
             var ids = new int[reels.Length];
-            for (int i = 0; i < reels.Length; i++)
-                ids[i] = reels[i].GetSymbolId(rowPerReel[i]);
+            for (int reelIndex = 0; reelIndex < reels.Length; reelIndex++)
+            {
+                ids[reelIndex] = reels[reelIndex].GetSymbolId(rowPerReel[reelIndex]);
+            }
 
             foreach (PayLine pattern in payTable)
             {
-                if (!Matches(pattern, ids)) continue;
+                if (!Matches(pattern, ids))
+                {
+                    continue;
+                }
 
                 if (Win == null || Win.Pay < pattern.pay || Win.FreeSpins < pattern.freeSpins)
                 {
                     var tiles = new List<SlotTile>();
-                    for (int i = 0; i < reels.Length; i++)
-                        if (pattern.symbols[i] >= 0) tiles.Add(reels[i].GetTile(rowPerReel[i]));
+                    for (int reelIndex = 0; reelIndex < reels.Length; reelIndex++)
+                    {
+                        if (pattern.symbols[reelIndex] >= 0)
+                        {
+                            tiles.Add(reels[reelIndex].GetTile(rowPerReel[reelIndex]));
+                        }
+                    }
+
                     Win = new LineWin(tiles, pattern.pay, pattern.freeSpins, pattern.payMult, pattern.freeSpinsMult);
                 }
             }
@@ -143,9 +194,19 @@ namespace Slot3x3
 
         private static bool Matches(PayLine pattern, int[] ids)
         {
-            if (pattern.symbols.Length < ids.Length) return false;
-            for (int i = 0; i < ids.Length; i++)
-                if (pattern.symbols[i] >= 0 && pattern.symbols[i] != ids[i]) return false;
+            if (pattern.symbols.Length < ids.Length)
+            {
+                return false;
+            }
+
+            for (int idsIndex = 0; idsIndex < ids.Length; idsIndex++)
+            {
+                if (pattern.symbols[idsIndex] >= 0 && pattern.symbols[idsIndex] != ids[idsIndex])
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 

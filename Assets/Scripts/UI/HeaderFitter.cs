@@ -16,12 +16,7 @@ namespace Slot3x3
         private float lastAspect;
         private float designWidth;
 
-        public void Setup(RectTransform headerPlate, Camera cam)
-        {
-            plate = headerPlate;
-            viewCamera = cam;
-        }
-
+        //--------- Unity Methods ------
         private void Start()
         {
             designWidth = plate.sizeDelta.x;
@@ -30,7 +25,17 @@ namespace Slot3x3
 
         private void Update()
         {
-            if (!Mathf.Approximately(viewCamera.aspect, lastAspect)) Apply(viewCamera.aspect);
+            if (!Mathf.Approximately(viewCamera.aspect, lastAspect))
+            {
+                Apply(viewCamera.aspect);
+            }
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(RectTransform headerPlate, Camera cam)
+        {
+            plate = headerPlate;
+            viewCamera = cam;
         }
 
         /// <summary>Fits the plate to a view with the given aspect ratio (width / height).</summary>

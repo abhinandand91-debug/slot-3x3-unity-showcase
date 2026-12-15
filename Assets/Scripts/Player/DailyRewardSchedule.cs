@@ -36,14 +36,30 @@ namespace Slot3x3
 
         public DailyRewardStatus Evaluate(DateTime? lastClaimUtc, int nextDay, DateTime nowUtc)
         {
-            if (!lastClaimUtc.HasValue) return new DailyRewardStatus(true, 0, TimeSpan.Zero);
+            if (!lastClaimUtc.HasValue)
+            {
+                return new DailyRewardStatus(true, 0, TimeSpan.Zero);
+            }
 
             TimeSpan elapsed = nowUtc - lastClaimUtc.Value;
-            if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero; // clock was set back
+            if (elapsed < TimeSpan.Zero)
+            {
+                elapsed = TimeSpan.Zero;
+                // clock was set back
+            }
 
             int day = ((nextDay % days) + days) % days;
-            if (elapsed >= interval + interval) return new DailyRewardStatus(true, 0, TimeSpan.Zero); // streak lost
-            if (elapsed >= interval) return new DailyRewardStatus(true, day, TimeSpan.Zero);
+            if (elapsed >= interval + interval)
+            {
+                return new DailyRewardStatus(true, 0, TimeSpan.Zero);
+                // streak lost
+            }
+
+            if (elapsed >= interval)
+            {
+                return new DailyRewardStatus(true, day, TimeSpan.Zero);
+            }
+
             return new DailyRewardStatus(false, day, interval - elapsed);
         }
 

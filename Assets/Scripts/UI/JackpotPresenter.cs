@@ -22,6 +22,14 @@ namespace Slot3x3
         private Color amountColor;
         private bool active;
 
+        //--------- Unity Methods ------
+        private void Awake()
+        {
+            titleColor = title.color;
+            amountColor = amount.color;
+        }
+
+        //--------- Unity Methods ------
         public void Setup(TextMesh jackpotTitle, TextMesh jackpotAmount, Lamps[] marquee, CoinFountain[] coinFountains)
         {
             title = jackpotTitle;
@@ -30,30 +38,47 @@ namespace Slot3x3
             fountains = coinFountains;
         }
 
-        private void Awake()
-        {
-            titleColor = title.color;
-            amountColor = amount.color;
-        }
-
         public void Show()
         {
-            if (active) return;
+            if (active)
+            {
+                return;
+            }
+
             active = true;
-            foreach (Lamps l in lamps) l.Mode = LampsMode.Sequence;
+            foreach (Lamps lamp in lamps)
+            {
+                lamp.Mode = LampsMode.Sequence;
+            }
+
             flash = StartCoroutine(FlashRoutine());
             fountain = StartCoroutine(FountainRoutine());
         }
 
         public void Cancel()
         {
-            if (!active) return;
+            if (!active)
+            {
+                return;
+            }
+
             active = false;
-            if (flash != null) StopCoroutine(flash);
-            if (fountain != null) StopCoroutine(fountain);
+            if (flash != null)
+            {
+                StopCoroutine(flash);
+            }
+
+            if (fountain != null)
+            {
+                StopCoroutine(fountain);
+            }
+
             title.color = titleColor;
             amount.color = amountColor;
-            foreach (Lamps l in lamps) l.Mode = LampsMode.Random;
+            foreach (Lamps lamp in lamps)
+            {
+                lamp.Mode = LampsMode.Random;
+            }
         }
 
         private IEnumerator FlashRoutine()
@@ -62,9 +87,9 @@ namespace Slot3x3
             while (true)
             {
                 time += Time.deltaTime;
-                float k = 0.5f * (Mathf.Cos(time * Mathf.PI * 2f) + 1f);
-                title.color = new Color(titleColor.r, titleColor.g, titleColor.b, titleColor.a * k);
-                amount.color = new Color(amountColor.r, amountColor.g, amountColor.b, amountColor.a * k);
+                float flashAmount = 0.5f * (Mathf.Cos(time * Mathf.PI * 2f) + 1f);
+                title.color = new Color(titleColor.r, titleColor.g, titleColor.b, titleColor.a * flashAmount);
+                amount.color = new Color(amountColor.r, amountColor.g, amountColor.b, amountColor.a * flashAmount);
                 yield return null;
             }
         }
@@ -73,9 +98,9 @@ namespace Slot3x3
         {
             while (true)
             {
-                foreach (CoinFountain f in fountains)
+                foreach (CoinFountain coinFountain in fountains)
                 {
-                    f.Jump();
+                    coinFountain.Jump();
                     GameServices.Sound.PlayWinCoins();
                     yield return new WaitForSeconds(fountainInterval);
                 }

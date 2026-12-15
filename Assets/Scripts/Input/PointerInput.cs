@@ -13,9 +13,13 @@ namespace Slot3x3
 
         private SceneButton pressed;
 
+        //--------- Unity Methods ------
         private void Awake()
         {
-            if (worldCamera == null) worldCamera = Camera.main;
+            if (worldCamera == null)
+            {
+                worldCamera = Camera.main;
+            }
         }
 
         private void Update()
@@ -23,7 +27,10 @@ namespace Slot3x3
             if (Input.GetMouseButtonDown(0))
             {
                 pressed = ButtonAt(Input.mousePosition);
-                if (pressed != null) pressed.PointerDown();
+                if (pressed != null)
+                {
+                    pressed.PointerDown();
+                }
             }
             else if (Input.GetMouseButtonUp(0) && pressed != null)
             {
@@ -33,6 +40,7 @@ namespace Slot3x3
             }
         }
 
+        //--------- Unity Methods ------
         private SceneButton ButtonAt(Vector3 screenPosition)
         {
             Vector2 world = worldCamera.ScreenToWorldPoint(screenPosition);
@@ -41,7 +49,9 @@ namespace Slot3x3
             {
                 SceneButton button = hit.GetComponent<SceneButton>();
                 if (button != null && button.isActiveAndEnabled && (best == null || button.SortingOrder > best.SortingOrder))
+                {
                     best = button;
+                }
             }
             return best;
         }

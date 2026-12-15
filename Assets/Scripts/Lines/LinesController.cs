@@ -22,6 +22,19 @@ namespace Slot3x3
         /// <summary>Raised with the new number of selected lines and whether to flash them.</summary>
         public event Action<int, bool> SelectionChanged;
 
+        //--------- Unity Methods ------
+        private void OnDestroy()
+        {
+            foreach (PaylineView line in lines)
+            {
+                if (line != null)
+                {
+                    line.SelectorPressed -= OnSelectorPressed;
+                }
+            }
+        }
+
+        //--------- Unity Methods ------
         public void Setup(PaylineView[] paylines, Sprite line, Sprite dot)
         {
             lines = paylines;
@@ -31,7 +44,7 @@ namespace Slot3x3
 
         public void Init(Reel[] reels)
         {
-            Array.Sort(lines, (a, b) => a.Number.CompareTo(b.Number));
+            Array.Sort(lines, (left, right) => left.Number.CompareTo(right.Number));
             foreach (PaylineView line in lines)
             {
                 line.Init(reels, lineSprite, dotSprite, strokeSortingOrder);
@@ -39,15 +52,12 @@ namespace Slot3x3
             }
         }
 
-        private void OnDestroy()
-        {
-            foreach (PaylineView line in lines)
-                if (line != null) line.SelectorPressed -= OnSelectorPressed;
-        }
-
         public void SetInteractable(bool value)
         {
-            foreach (PaylineView line in lines) line.SetInteractable(value);
+            foreach (PaylineView line in lines)
+            {
+                line.SetInteractable(value);
+            }
         }
 
         #region selection
@@ -62,19 +72,25 @@ namespace Slot3x3
             bool changed = count != SelectedCount;
             SelectedCount = count;
 
-            for (int i = 0; i < lines.Length; i++)
+            for (int lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
-                if (i < count)
+                if (lineIndex < count)
                 {
-                    if (!lines[i].IsSelected) lines[i].Select(burn, 0f);
+                    if (!lines[lineIndex].IsSelected)
+                    {
+                        lines[lineIndex].Select(burn, 0f);
+                    }
                 }
-                else if (lines[i].IsSelected)
+                else if (lines[lineIndex].IsSelected)
                 {
-                    lines[i].Deselect();
+                    lines[lineIndex].Deselect();
                 }
             }
 
-            if (changed) SelectionChanged?.Invoke(count, burn);
+            if (changed)
+            {
+                SelectionChanged?.Invoke(count, burn);
+            }
         }
 
         private void OnSelectorPressed(PaylineView line)
@@ -86,18 +102,29 @@ namespace Slot3x3
         #region win helpers
         public void ResetWins()
         {
-            foreach (PaylineView line in lines) line.ResetWin();
+            foreach (PaylineView line in lines)
+            {
+                line.ResetWin();
+            }
         }
 
         public void HideAll()
         {
-            foreach (PaylineView line in lines) line.HideAll();
+            foreach (PaylineView line in lines)
+            {
+                line.HideAll();
+            }
         }
 
         public void FindWins(List<PayLine> payTable)
         {
             foreach (PaylineView line in lines)
-                if (line.IsSelected) line.FindWin(payTable);
+            {
+                if (line.IsSelected)
+                {
+                    line.FindWin(payTable);
+                }
+            }
         }
 
         public bool AnyWinningLine
@@ -105,7 +132,13 @@ namespace Slot3x3
             get
             {
                 foreach (PaylineView line in lines)
-                    if (line.IsWinning) return true;
+                {
+                    if (line.IsWinning)
+                    {
+                        return true;
+                    }
+                }
+
                 return false;
             }
         }

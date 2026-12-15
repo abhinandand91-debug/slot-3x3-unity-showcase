@@ -31,18 +31,31 @@ namespace Slot3x3
     {
         public bool SoundOn { get { return false; } }
         public bool MusicOn { get { return false; } }
-        public void SetSoundOn(bool on) { }
-        public void SetMusicOn(bool on) { }
-        public void PlayMusic() { }
-        public void PauseMusic() { }
-        public void PlayButton() { }
-        public void PlayWindowOpen() { }
-        public void PlayWinCoins() { }
-        public void PlayWinFreeSpin(float delay = 0f) { }
-        public void PlayLose() { }
-        public void PlayBigWin() { }
-        public void PlayBonus() { }
-        public void PlayRotation() { }
-        public void StopRotation() { }
+        public void SetSoundOn(bool on)
+        { }
+        public void SetMusicOn(bool on)
+        { }
+        public void PlayMusic()
+        { }
+        public void PauseMusic()
+        { }
+        public void PlayButton()
+        { }
+        public void PlayWindowOpen()
+        { }
+        public void PlayWinCoins()
+        { }
+        public void PlayWinFreeSpin(float delay = 0f)
+        { }
+        public void PlayLose()
+        { }
+        public void PlayBigWin()
+        { }
+        public void PlayBonus()
+        { }
+        public void PlayRotation()
+        { }
+        public void StopRotation()
+        { }
     }
 }

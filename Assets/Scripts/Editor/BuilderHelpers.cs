@@ -18,7 +18,11 @@ namespace Slot3x3.EditorTools
         public static T Load<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (asset == null) Debug.LogError("Missing asset: " + path);
+            if (asset == null)
+            {
+                Debug.LogError("Missing asset: " + path);
+            }
+
             return asset;
         }
 
@@ -121,17 +125,21 @@ namespace Slot3x3.EditorTools
 
         public static Text UIText(RectTransform rect, string text, Font font, int fontSize, Color color, TextAnchor alignment = TextAnchor.MiddleCenter, Material material = null)
         {
-            var t = rect.gameObject.AddComponent<Text>();
-            t.text = text;
-            t.font = font;
-            t.fontSize = fontSize;
-            t.color = color;
-            t.alignment = alignment;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            t.raycastTarget = false;
-            if (material != null) t.material = material;
-            return t;
+            var label = rect.gameObject.AddComponent<Text>();
+            label.text = text;
+            label.font = font;
+            label.fontSize = fontSize;
+            label.color = color;
+            label.alignment = alignment;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            label.raycastTarget = false;
+            if (material != null)
+            {
+                label.material = material;
+            }
+
+            return label;
         }
         #endregion ui
 
@@ -140,8 +148,8 @@ namespace Slot3x3.EditorTools
         public static void Set(Object target, string property, object value)
         {
             var so = new SerializedObject(target);
-            SerializedProperty p = so.FindProperty(property);
-            if (p == null)
+            SerializedProperty serializedProperty = so.FindProperty(property);
+            if (serializedProperty == null)
             {
                 Debug.LogError("No serialized field '" + property + "' on " + target.GetType().Name);
                 return;
@@ -149,20 +157,39 @@ namespace Slot3x3.EditorTools
 
             switch (value)
             {
-                case Object o: p.objectReferenceValue = o; break;
-                case int i: p.intValue = i; break;
-                case float f: p.floatValue = f; break;
-                case bool b: p.boolValue = b; break;
-                case string s: p.stringValue = s; break;
-                case Vector3 v: p.vector3Value = v; break;
+                case Object objectValue:
+                    serializedProperty.objectReferenceValue = objectValue;
+                    break;
+                case int index:
+                    serializedProperty.intValue = index;
+                    break;
+                case float numberValue:
+                    serializedProperty.floatValue = numberValue;
+                    break;
+                case bool flagValue:
+                    serializedProperty.boolValue = flagValue;
+                    break;
+                case string textValue:
+                    serializedProperty.stringValue = textValue;
+                    break;
+                case Vector3 vector:
+                    serializedProperty.vector3Value = vector;
+                    break;
                 case int[] ints:
-                    p.arraySize = ints.Length;
-                    for (int k = 0; k < ints.Length; k++) p.GetArrayElementAtIndex(k).intValue = ints[k];
+                    serializedProperty.arraySize = ints.Length;
+                    for (int intIndex = 0; intIndex < ints.Length; intIndex++)
+                    {
+                        serializedProperty.GetArrayElementAtIndex(intIndex).intValue = ints[intIndex];
+                    }
+
                     break;
                 case System.Array array:
-                    p.arraySize = array.Length;
-                    for (int k = 0; k < array.Length; k++)
-                        p.GetArrayElementAtIndex(k).objectReferenceValue = (Object)array.GetValue(k);
+                    serializedProperty.arraySize = array.Length;
+                    for (int arrayIndex = 0; arrayIndex < array.Length; arrayIndex++)
+                    {
+                        serializedProperty.GetArrayElementAtIndex(arrayIndex).objectReferenceValue = (Object)array.GetValue(arrayIndex);
+                    }
+
                     break;
                 default:
                     Debug.LogError("Unsupported value for " + property);
