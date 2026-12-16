@@ -66,10 +66,10 @@ namespace Slot3x3.Tests
 
     internal static class PlayerWalletTestHelper
     {
-        /// <summary>The wallet is a singleton; clear it so each test gets a fresh one.</summary>
+        /// <summary>The wallet guards against duplicates; clear the guard so each test gets a fresh one.</summary>
         public static void ResetInstance()
         {
-            typeof(PlayerWallet).GetProperty("Instance").SetValue(null, null);
+            typeof(PlayerWallet).GetField("activeWallet", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
         }
     }
 }

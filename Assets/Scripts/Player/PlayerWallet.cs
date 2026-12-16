@@ -16,7 +16,7 @@ namespace Slot3x3
         [SerializeField] private int defaultCoins = 500;
         [SerializeField] private bool saveData = true;
 
-        public static PlayerWallet Instance { get; private set; }
+        private static PlayerWallet activeWallet;
 
         public int Coins { get; private set; }
         public int WinCoins { get; private set; }
@@ -44,15 +44,15 @@ namespace Slot3x3
             defaultCoins = startCoins;
         }
 
-        /// <summary>Registers the singleton and loads the saved values (called from Awake; public so tests can run it in edit mode).</summary>
+        /// <summary>Guards against a second wallet and loads the saved values (called from Awake; public so tests can run it in edit mode).</summary>
         public void Initialize()
         {
-            if (Instance != null && Instance != this)
+            if (activeWallet != null && activeWallet != this)
             {
                 Destroy(gameObject);
                 return;
             }
-            Instance = this;
+            activeWallet = this;
             Load();
         }
 

@@ -25334,6 +25334,7 @@ MonoBehaviour:
   bigWinPopup: {fileID: 1484281369}
   toast: {fileID: 1463376314}
   wallet: {fileID: 1327441539}
+  levelBar: {fileID: 2070705211}
   dailyReward: {fileID: 1824492515}
   outOfCredits: {fileID: 1647245387}
   settings: {fileID: 1642068597}

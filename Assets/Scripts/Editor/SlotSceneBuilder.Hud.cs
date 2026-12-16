@@ -18,7 +18,7 @@ namespace Slot3x3.EditorTools
 
         #region header
         /// <summary>The bar across the top of the screen: level progress and the pay table button.</summary>
-        private static GameObject BuildHeader(Camera cam, PlayerWallet wallet, PopupWindow payTableWindow, SettingsPopup settingsWindow, DailyRewardPopup dailyWindow)
+        private static GameObject BuildHeader(Camera cam, PlayerWallet wallet, PopupWindow payTableWindow, SettingsPopup settingsWindow, DailyRewardPopup dailyWindow, out LevelBar levelBar)
         {
             // a world space canvas that covers exactly the 4:3 view (100 canvas pixels per world unit)
             var canvasGo = new GameObject("GameCanvas", typeof(RectTransform));
@@ -38,7 +38,7 @@ namespace Slot3x3.EditorTools
             UIImage(plate, LoadSprite(ArtHud + "Bottom GUI Plate.png"));
             canvasGo.AddComponent<HeaderFitter>().Setup(plate, cam);
 
-            BuildLevelBar(plate);
+            levelBar = BuildLevelBar(plate);
             GameObject badge = BuildDailyButton(plate, dailyWindow);
 
             RectTransform payTable = UICentered("ButtonPayTable", plate, new Vector2(446.5f, 30f), new Vector2(389f, 152f));
@@ -74,7 +74,7 @@ namespace Slot3x3.EditorTools
             return badge.gameObject;
         }
 
-        private static void BuildLevelBar(RectTransform header)
+        private static LevelBar BuildLevelBar(RectTransform header)
         {
             RectTransform bar = UICentered("LevelGuiController", header, new Vector2(-761f, 23f), new Vector2(598f, 167f));
             UIImage(bar, LoadSprite(ArtHud + "Progress Bar Empty.png"));
@@ -99,6 +99,7 @@ namespace Slot3x3.EditorTools
 
             var levelBar = bar.gameObject.AddComponent<LevelBar>();
             levelBar.Setup(fill, pointer, level);
+            return levelBar;
         }
         #endregion header
 

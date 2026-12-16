@@ -23,6 +23,7 @@ namespace Slot3x3
         [SerializeField] private BigWinPopup bigWinPopup;
         [SerializeField] private MessageToast toast;
         [SerializeField] private PlayerWallet wallet;
+        [SerializeField] private LevelBar levelBar;
         [SerializeField] private DailyRewardController dailyReward;
         [SerializeField] private OutOfCreditsPopup outOfCredits;
         [SerializeField] private SettingsPopup settings;
@@ -48,6 +49,7 @@ namespace Slot3x3
             evaluator = new WinEvaluator(config, reels, lines);
             winPresenter.Init(evaluator);
             controls.Init(config, this, wallet);
+            levelBar.Init(wallet);
             wallet.Announce();
 
             outOfCredits.Init(config, wallet);

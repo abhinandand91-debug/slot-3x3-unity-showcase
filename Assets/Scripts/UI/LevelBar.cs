@@ -15,18 +15,6 @@ namespace Slot3x3
         private float pointerStartX;
 
         //--------- Unity Methods ------
-        private void Start()
-        {
-            wallet = PlayerWallet.Instance;
-            fillWidth = ((RectTransform)fill.transform).rect.width;
-            pointerStartX = pointer.anchoredPosition.x;
-
-            wallet.LevelChanged += SetLevel;
-            wallet.LevelProgressChanged += SetProgress;
-            SetLevel(wallet.Level);
-            SetProgress(wallet.LevelProgress);
-        }
-
         private void OnDestroy()
         {
             if (wallet == null)
@@ -37,8 +25,21 @@ namespace Slot3x3
             wallet.LevelChanged -= SetLevel;
             wallet.LevelProgressChanged -= SetProgress;
         }
-
         //--------- Unity Methods ------
+
+        /// <summary>Called by the slot machine on start with the player's wallet.</summary>
+        public void Init(PlayerWallet playerWallet)
+        {
+            wallet = playerWallet;
+            fillWidth = ((RectTransform)fill.transform).rect.width;
+            pointerStartX = pointer.anchoredPosition.x;
+
+            wallet.LevelChanged += SetLevel;
+            wallet.LevelProgressChanged += SetProgress;
+            SetLevel(wallet.Level);
+            SetProgress(wallet.LevelProgress);
+        }
+
         public void Setup(Image fillImage, RectTransform pointerRect, Text level)
         {
             fill = fillImage;

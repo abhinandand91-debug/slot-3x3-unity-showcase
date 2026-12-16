@@ -87,7 +87,7 @@ namespace Slot3x3.EditorTools
             SettingsPopup settings = BuildSettingsWindow(cam);
             DailyRewardPopup dailyPopup = BuildDailyRewardWindow(cam, config);
             OutOfCreditsPopup outOfCreditsPopup = BuildOutOfCreditsWindow(cam);
-            GameObject dailyBadge = BuildHeader(cam, player, payTable, settings, dailyPopup);
+            GameObject dailyBadge = BuildHeader(cam, player, payTable, settings, dailyPopup, out LevelBar levelBar);
             var daily = new GameObject("DailyReward").AddComponent<DailyRewardController>();
             daily.Setup(dailyBadge, dailyPopup);
 
@@ -102,6 +102,7 @@ namespace Slot3x3.EditorTools
             Set(machine, "bigWinPopup", bigWin);
             Set(machine, "toast", toast);
             Set(machine, "wallet", player);
+            Set(machine, "levelBar", levelBar);
             Set(machine, "dailyReward", daily);
             Set(machine, "outOfCredits", outOfCreditsPopup);
             Set(machine, "settings", settings);
